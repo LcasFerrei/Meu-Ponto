@@ -376,6 +376,32 @@
   @supports not selector(::-webkit-scrollbar){
     html, .modal, .fotos-body, .menu, .table-scroll{scrollbar-width:thin;scrollbar-color:color-mix(in srgb, var(--subtle) 55%, transparent) transparent;}
   }
+  /* seletor de horário próprio (computador); no celular fica o seletor do sistema */
+  @media (pointer:fine){
+    input[type=time]{padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238D9AB0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer;}
+    input[type=time]:disabled{cursor:default;opacity:.7;}
+    input[type=time]::-webkit-calendar-picker-indicator{display:none;}
+    .day-time-inputs input[type=time]{padding-right:32px;background-position:right 9px center;background-size:15px;}
+  }
+  .tp{position:fixed;z-index:70;width:232px;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-lg);padding:10px;display:none;}
+  .tp.show{display:block;animation:pop .14s ease-out;}
+  .tp-head{display:flex;align-items:baseline;justify-content:center;gap:2px;font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;padding:2px 0 8px;}
+  .tp-head span.ph{color:var(--subtle);}
+  .tp-head .sep{color:var(--subtle);margin:0 1px;}
+  .tp-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .tp-col-label{font-size:11px;font-weight:600;color:var(--subtle);text-align:center;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+  .tp-list{height:204px;overflow-y:auto;scroll-snap-type:y proximity;border-radius:10px;background:var(--surface-2);padding:4px;scrollbar-width:none;}
+  .tp-list::-webkit-scrollbar{display:none;}
+  .tp-opt{display:block;width:100%;height:34px;border:none;background:none;border-radius:8px;color:var(--text);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;scroll-snap-align:center;}
+  .tp-opt:hover{background:var(--surface-3);}
+  .tp-opt.sel{background:var(--brand);color:#fff;}
+  .tp-opt.now:not(.sel){color:var(--brand);}
+  .tp-foot{display:flex;gap:6px;margin-top:10px;}
+  .tp-foot button{flex:1;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;}
+  .tp-foot button:hover{background:var(--surface-2);}
+  .tp-foot button.primary{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .tp-foot button.primary:hover{background:var(--brand-hover);}
+
   @keyframes fade{from{opacity:0}to{opacity:1}}
   @keyframes rise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
   @keyframes pop{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
@@ -2424,6 +2450,92 @@ document.addEventListener('keydown', (ev)=>{
   const open = [...document.querySelectorAll('.overlay.show')];
   if(open.length) cancelOverlay(open.sort((a,b)=> (parseInt(getComputedStyle(b).zIndex)||0) - (parseInt(getComputedStyle(a).zIndex)||0))[0]);
 });
+
+// ---------- seletor de horário (substitui o popup nativo no computador) ----------
+const timePicker = (function(){
+  if(!window.matchMedia('(pointer:fine)').matches) return null; // celular: seletor do sistema
+  const el = document.createElement('div');
+  el.className = 'tp';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-label', 'Escolher horário');
+  const opts = (n, kind) => Array.from({length:n}, (_,i)=> `<button type="button" class="tp-opt" data-${kind}="${i}">${pad2(i)}</button>`).join('');
+  el.innerHTML = `<div class="tp-head"><span id="tpH">--</span><span class="sep">:</span><span id="tpM">--</span></div>
+    <div class="tp-cols">
+      <div><div class="tp-col-label">Hora</div><div class="tp-list" id="tpHours">${opts(24,'h')}</div></div>
+      <div><div class="tp-col-label">Min</div><div class="tp-list" id="tpMins">${opts(60,'m')}</div></div>
+    </div>
+    <div class="tp-foot"><button type="button" data-act="now">Agora</button><button type="button" data-act="clear">Limpar</button><button type="button" class="primary" data-act="ok">OK</button></div>`;
+  document.body.appendChild(el);
+  let input = null;
+
+  function current(){
+    const [h, m] = (input && input.value ? input.value.split(':') : []).map(Number);
+    return { h: Number.isFinite(h) ? h : null, m: Number.isFinite(m) ? m : null };
+  }
+  function setValue(h, m){
+    input.value = (h == null) ? '' : `${pad2(h)}:${pad2(m ?? 0)}`;
+    input.dispatchEvent(new Event('input', { bubbles:true }));
+    input.dispatchEvent(new Event('change', { bubbles:true }));
+    sync(false);
+  }
+  function sync(scroll){
+    const { h, m } = current();
+    const now = new Date();
+    el.querySelector('#tpH').textContent = h == null ? '--' : pad2(h);
+    el.querySelector('#tpM').textContent = m == null ? '--' : pad2(m);
+    el.querySelector('#tpH').className = h == null ? 'ph' : '';
+    el.querySelector('#tpM').className = m == null ? 'ph' : '';
+    el.querySelectorAll('[data-h]').forEach(b=>{ const v=+b.dataset.h; b.classList.toggle('sel', v===h); b.classList.toggle('now', v===now.getHours()); });
+    el.querySelectorAll('[data-m]').forEach(b=>{ const v=+b.dataset.m; b.classList.toggle('sel', v===m); b.classList.toggle('now', v===now.getMinutes()); });
+    if(scroll){
+      const center = (list, v) => { const b = list.children[v]; if(b) list.scrollTop = b.offsetTop - list.clientHeight/2 + b.offsetHeight/2; };
+      center(el.querySelector('#tpHours'), h ?? now.getHours());
+      center(el.querySelector('#tpMins'), m ?? now.getMinutes());
+    }
+  }
+  function place(){
+    const r = input.getBoundingClientRect();
+    const w = el.offsetWidth, hgt = el.offsetHeight, gap = 6;
+    let top = r.bottom + gap;
+    if(top + hgt > window.innerHeight - 8 && r.top - gap - hgt > 8) top = r.top - gap - hgt;
+    let left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+    el.style.top = top + 'px'; el.style.left = left + 'px';
+  }
+  function open(inp){
+    input = inp;
+    el.classList.add('show');
+    place(); sync(true);
+  }
+  function close(){ el.classList.remove('show'); input = null; }
+
+  el.addEventListener('mousedown', ev=> ev.preventDefault()); // mantém o foco no campo
+  el.addEventListener('click', ev=>{
+    const b = ev.target.closest('button'); if(!b || !input) return;
+    const { h, m } = current();
+    if(b.dataset.h !== undefined) setValue(+b.dataset.h, m);
+    else if(b.dataset.m !== undefined) setValue(h ?? new Date().getHours(), +b.dataset.m);
+    else if(b.dataset.act === 'now'){ const d = new Date(); setValue(d.getHours(), d.getMinutes()); sync(true); }
+    else if(b.dataset.act === 'clear') setValue(null, null);
+    else if(b.dataset.act === 'ok') close();
+  });
+  document.addEventListener('mousedown', ev=>{
+    const t = ev.target;
+    if(t.matches && t.matches('input[type=time]') && !t.disabled){
+      if(input === t && el.classList.contains('show')) return;
+      open(t); return;
+    }
+    if(el.classList.contains('show') && !el.contains(t)) close();
+  }, true);
+  document.addEventListener('input', ev=>{ if(ev.target === input) sync(true); }, true);
+  document.addEventListener('keydown', ev=>{
+    if(!el.classList.contains('show')) return;
+    if(ev.key === 'Escape' || ev.key === 'Enter'){ ev.stopImmediatePropagation(); if(ev.key === 'Escape') ev.preventDefault(); close(); }
+    else if(ev.key === 'Tab') close();
+  }, true);
+  window.addEventListener('resize', close);
+  document.addEventListener('scroll', ev=>{ if(input && !el.contains(ev.target)) place(); }, true);
+  return { open, close };
+})();
 
 // ---------- init ----------
 (async function init(){
