@@ -570,6 +570,40 @@
     .auth-mobile-brand svg{width:40px;height:40px;border-radius:11px;}
   }
 
+  /* ---------- menu lateral (celular) ---------- */
+  .hamburger{display:none;}
+  .drawer-scrim{position:fixed;inset:0;z-index:46;background:rgba(8,15,30,.45);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .25s;}
+  .drawer{position:fixed;top:0;right:0;bottom:0;z-index:47;width:min(320px,86vw);background:var(--surface);border-left:1px solid var(--border);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;transform:translateX(102%);transition:transform .3s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom);}
+  body.drawer-open .drawer{transform:none;}
+  body.drawer-open .drawer-scrim{opacity:1;pointer-events:auto;}
+  body.drawer-open{overflow:hidden;}
+  .drawer-head{display:flex;align-items:center;gap:12px;padding:18px 16px 16px;border-bottom:1px solid var(--border);padding-top:calc(18px + env(safe-area-inset-top));}
+  .drawer-head .avatar{width:42px;height:42px;font-size:16px;}
+  .drawer-head .who{min-width:0;flex:1;}
+  .drawer-head b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .drawer-head small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .drawer-nav{flex:1;overflow-y:auto;padding:8px 10px 12px;}
+  .drawer-label{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--subtle);margin:14px 10px 6px;}
+  .drawer-item{display:flex;align-items:center;gap:13px;width:100%;min-height:50px;padding:8px 10px;border:none;background:none;border-radius:12px;color:var(--text);font:inherit;font-size:15px;font-weight:500;text-align:left;cursor:pointer;transition:background .15s;}
+  .drawer-item:active, .drawer-item:hover{background:var(--surface-2);}
+  .drawer-item .di{width:36px;height:36px;border-radius:10px;background:var(--surface-2);color:var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .drawer-item .di .ic{width:18px;height:18px;}
+  .drawer-item small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:1px;}
+  .drawer-item.accent .di{background:var(--brand-50);color:var(--brand);}
+  .drawer-item.danger{color:var(--neg);}
+  .drawer-item.danger .di{background:var(--neg-bg);color:var(--neg);}
+  .switch{margin-left:auto;width:42px;height:25px;border-radius:999px;background:var(--surface-3);position:relative;flex-shrink:0;transition:background .2s;}
+  .switch::after{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s;}
+  [data-theme="dark"] .switch{background:var(--brand);}
+  [data-theme="dark"] .switch::after{transform:translateX(17px);}
+  .drawer-foot{padding:10px;border-top:1px solid var(--border);}
+  @media (max-width:720px){
+    .appbar-actions{display:none;}
+    .hamburger{display:inline-flex;}
+    .brand-name{white-space:nowrap;}
+  }
+  @media (min-width:721px){ .drawer, .drawer-scrim{display:none;} }
+
   /* ---------- instalar como app ---------- */
   .install-modal{max-width:420px;}
   .install-hero{display:flex;gap:14px;align-items:center;margin:2px 0 18px;}
@@ -660,6 +694,7 @@
     <symbol id="i-plus-square" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></symbol>
     <symbol id="i-more-v" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></symbol>
     <symbol id="i-monitor-down" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M12 7v6M9.5 10.5 12 13l2.5-2.5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   </defs>
 </svg>
 
@@ -813,8 +848,34 @@
         </div>
       </div>
     </nav>
+    <button class="nav-btn icon-only hamburger" id="btnDrawer" aria-label="Abrir menu" aria-controls="drawer" aria-expanded="false"><svg class="ic"><use href="#i-menu"/></svg></button>
   </div>
 </header>
+
+<div class="drawer-scrim" id="drawerScrim"></div>
+<aside class="drawer" id="drawer" aria-label="Menu" aria-hidden="true">
+  <div class="drawer-head">
+    <span class="avatar" id="drawerAvatar">?</span>
+    <div class="who"><b id="drawerName">—</b><small id="drawerEmail">—</small></div>
+    <button class="nav-btn icon-only" id="btnDrawerClose" aria-label="Fechar menu"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <nav class="drawer-nav">
+    <div class="drawer-label">Registros</div>
+    <button class="drawer-item" data-proxy="btnFotos"><span class="di"><svg class="ic"><use href="#i-image"/></svg></span><span>Fotos<small>Comprovantes das batidas</small></span></button>
+    <button class="drawer-item" data-proxy="btnFerias"><span class="di"><svg class="ic"><use href="#i-plane"/></svg></span><span>Férias<small>Períodos e folgas</small></span></button>
+    <button class="drawer-item" data-proxy="btnSettings"><span class="di"><svg class="ic"><use href="#i-sliders"/></svg></span><span>Jornada<small>Carga horária e almoço</small></span></button>
+    <div class="drawer-label">Exportar</div>
+    <button class="drawer-item" data-proxy="btnExportCsv"><span class="di"><svg class="ic"><use href="#i-sheet"/></svg></span><span>Planilha (CSV)<small>Excel / Google Sheets</small></span></button>
+    <button class="drawer-item" data-proxy="btnPrint"><span class="di"><svg class="ic"><use href="#i-printer"/></svg></span><span>Imprimir / PDF<small>Relatório dos registros</small></span></button>
+    <button class="drawer-item" data-proxy="btnExportBackup"><span class="di"><svg class="ic"><use href="#i-database"/></svg></span><span>Backup (JSON)<small>Cópia completa dos dados</small></span></button>
+    <div class="drawer-label">App</div>
+    <button class="drawer-item accent" data-proxy="btnInstall" id="drawerInstall" hidden><span class="di"><svg class="ic"><use href="#i-phone"/></svg></span><span>Instalar app<small>Na tela inicial do celular</small></span></button>
+    <button class="drawer-item" id="drawerTheme" data-keep-open><span class="di"><svg class="ic theme-dark-ic"><use href="#i-moon"/></svg><svg class="ic theme-light-ic"><use href="#i-sun"/></svg></span><span>Modo escuro</span><span class="switch" aria-hidden="true"></span></button>
+  </nav>
+  <div class="drawer-foot">
+    <button class="drawer-item danger" data-proxy="btnLogout"><span class="di"><svg class="ic"><use href="#i-logout"/></svg></span><span>Sair da conta</span></button>
+  </div>
+</aside>
 
 <main class="wrap">
 
@@ -3013,6 +3074,9 @@ function fillUserMenu(user){
   document.getElementById('userEmail').textContent = user.email;
   document.getElementById('btnUser').title = `${name} (${user.email})`;
   document.getElementById('userMenuWrap').hidden = false;
+  document.getElementById('drawerAvatar').textContent = initial;
+  document.getElementById('drawerName').textContent = name;
+  document.getElementById('drawerEmail').textContent = user.email;
 }
 
 function enterApp(user){
@@ -3056,6 +3120,42 @@ async function bootAuth(){
     enterApp(session.user);
   } else showLogin(location.hash === '#cadastro' ? 'signup' : 'login');
 }
+
+// ---------- menu lateral (celular) ----------
+const drawer = document.getElementById('drawer');
+const drawerBtn = document.getElementById('btnDrawer');
+function setDrawer(open){
+  document.body.classList.toggle('drawer-open', open);
+  drawer.setAttribute('aria-hidden', String(!open));
+  drawerBtn.setAttribute('aria-expanded', String(open));
+  if(open) document.getElementById('drawerInstall').hidden = document.getElementById('btnInstall').hidden;
+}
+drawerBtn.addEventListener('click', ()=> setDrawer(true));
+document.getElementById('btnDrawerClose').addEventListener('click', ()=> setDrawer(false));
+document.getElementById('drawerScrim').addEventListener('click', ()=> setDrawer(false));
+document.addEventListener('keydown', (ev)=>{ if(ev.key === 'Escape' && document.body.classList.contains('drawer-open')){ ev.stopImmediatePropagation(); setDrawer(false); } }, true);
+// cada item aciona o botão correspondente da barra (mesma lógica do computador)
+drawer.querySelectorAll('[data-proxy]').forEach(item=> item.addEventListener('click', ()=>{
+  setDrawer(false);
+  const target = document.getElementById(item.dataset.proxy);
+  setTimeout(()=> target && target.click(), 180);
+}));
+document.getElementById('drawerTheme').addEventListener('click', ()=> document.getElementById('btnTheme').click());
+// arrastar para a direita fecha
+let drawerX = null;
+drawer.addEventListener('touchstart', ev=>{ drawerX = ev.touches[0].clientX; }, { passive:true });
+drawer.addEventListener('touchmove', ev=>{
+  if(drawerX === null) return;
+  const dx = Math.max(0, ev.touches[0].clientX - drawerX);
+  drawer.style.transition = 'none'; drawer.style.transform = `translateX(${dx}px)`;
+}, { passive:true });
+drawer.addEventListener('touchend', ev=>{
+  if(drawerX === null) return;
+  const dx = ev.changedTouches[0].clientX - drawerX; drawerX = null;
+  drawer.style.transition = ''; drawer.style.transform = '';
+  if(dx > 80) setDrawer(false);
+});
+window.addEventListener('resize', ()=>{ if(innerWidth > 720) setDrawer(false); });
 
 // ---------- instalar como app (PWA) ----------
 const installOverlay = document.getElementById('installOverlay');
