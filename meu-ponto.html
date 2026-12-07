@@ -2965,7 +2965,7 @@ async function bootAuth(){
   if(session){
     if(location.hash.includes('access_token')) history.replaceState(null, '', appUrl());
     enterApp(session.user);
-  } else showLogin('login');
+  } else showLogin(location.hash === '#cadastro' ? 'signup' : 'login');
 }
 
 // ---------- init (roda uma vez, depois do login) ----------
