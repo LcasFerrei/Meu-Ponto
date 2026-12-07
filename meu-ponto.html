@@ -483,12 +483,93 @@
   }
   @keyframes sheet{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 
+  /* ---------- login / cadastro ---------- */
+  input[type=email],input[type=password]{width:100%;height:42px;padding:0 12px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);font-family:inherit;font-size:14.5px;background:var(--surface);color:var(--text);transition:border-color .15s, box-shadow .15s;}
+  body.locked .appbar, body.locked main.wrap{display:none;}
+  body.booting #authScreen{display:none;}
+  .auth{position:fixed;inset:0;z-index:80;display:none;grid-template-columns:1.05fr 1fr;background:var(--bg);overflow:auto;}
+  body.locked .auth{display:grid;}
+  .auth-side{position:relative;overflow:hidden;color:#fff;padding:44px 48px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(120% 120% at 100% 0%, #2F6BFF 0%, #1546C2 38%, #0B3D91 72%, #0A2E6E 100%);}
+  .auth-side::after{content:'';position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;border:46px solid rgba(255,255,255,.06);}
+  .auth-side::before{content:'';position:absolute;left:-80px;bottom:-140px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.05);}
+  .auth-brand{position:relative;display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700;letter-spacing:-.02em;}
+  .auth-brand svg{width:42px;height:42px;border-radius:12px;box-shadow:0 8px 20px -8px rgba(0,0,0,.5);}
+  .auth-pitch{position:relative;max-width:440px;}
+  .auth-pitch h2{font-size:36px;line-height:1.1;letter-spacing:-.035em;margin:0 0 14px;font-weight:800;}
+  .auth-pitch p{margin:0 0 26px;color:rgba(255,255,255,.78);font-size:15px;line-height:1.55;}
+  .auth-feats{list-style:none;margin:0;padding:0;display:grid;gap:12px;}
+  .auth-feats li{display:flex;align-items:center;gap:12px;font-size:14px;color:rgba(255,255,255,.92);}
+  .auth-feats .fi{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .auth-feats .fi .ic{width:17px;height:17px;}
+  .auth-foot{position:relative;font-size:12px;color:rgba(255,255,255,.6);}
+  .auth-main{display:flex;align-items:center;justify-content:center;padding:40px 24px;position:relative;}
+  .auth-theme{position:absolute;top:18px;right:18px;}
+  .auth-card{width:100%;max-width:400px;}
+  .auth-view{display:none;}
+  .auth-view.show{display:block;animation:rise .22s ease-out;}
+  .auth-mobile-brand{display:none;}
+  .auth-title{font-size:26px;font-weight:800;letter-spacing:-.03em;margin:0 0 6px;}
+  .auth-lead{color:var(--muted);margin:0 0 22px;font-size:14.5px;}
+  .auth-form label{margin:14px 0 6px;}
+  .auth-field{position:relative;}
+  .auth-field > .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--subtle);pointer-events:none;width:17px;height:17px;}
+  .auth-field input{padding-left:38px;height:46px;}
+  .auth-field input.has-toggle{padding-right:44px;}
+  .pw-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:none;background:none;color:var(--subtle);border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .pw-toggle:hover{color:var(--text);background:var(--surface-2);}
+  .pw-toggle .ic-off{display:none;}
+  .pw-toggle.on .ic-on{display:none;}
+  .pw-toggle.on .ic-off{display:inline-block;}
+  .auth-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 4px;}
+  .check{display:inline-flex;align-items:center;gap:9px;font-size:13.5px;color:var(--text);cursor:pointer;margin:0;font-weight:500;user-select:none;}
+  .check input{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;border:1.5px solid var(--border-strong);border-radius:5px;background:var(--surface);display:grid;place-content:center;cursor:pointer;transition:background .15s,border-color .15s;}
+  .check input::after{content:'';width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px);opacity:0;}
+  .check input:checked{background:var(--brand);border-color:var(--brand);}
+  .check input:checked::after{opacity:1;}
+  .check input:focus-visible{box-shadow:var(--ring);}
+  .auth .link-btn{display:inline-flex;width:auto;margin:0;font-size:13.5px;white-space:nowrap;}
+  .auth-form label.check{display:inline-flex;margin:0;white-space:nowrap;}
+  .auth-submit{height:48px;font-size:15px;margin-top:18px;}
+  .auth-submit .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spinr .7s linear infinite;display:none;}
+  .auth-submit.loading .spin{display:inline-block;}
+  .auth-submit.loading .ic{display:none;}
+  @keyframes spinr{to{transform:rotate(360deg)}}
+  .auth-switch{text-align:center;color:var(--muted);font-size:13.5px;margin-top:22px;}
+  .auth .auth-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 18px;color:var(--muted);font-weight:500;}
+  .auth-back:hover{color:var(--text);text-decoration:none;}
+  .auth-msg{margin-top:14px;}
+  .pw-meter{display:flex;gap:4px;margin-top:8px;}
+  .pw-meter span{flex:1;height:4px;border-radius:4px;background:var(--surface-3);transition:background .2s;}
+  .pw-meter[data-lv="1"] span:nth-child(-n+1){background:var(--neg);}
+  .pw-meter[data-lv="2"] span:nth-child(-n+2){background:var(--warn);}
+  .pw-meter[data-lv="3"] span:nth-child(-n+3){background:var(--pos);}
+  .pw-meter[data-lv="4"] span{background:var(--pos);}
+  .pw-hint{font-size:12px;color:var(--subtle);margin-top:6px;}
+  .auth-sent{text-align:center;}
+  .auth-sent .big-ic{width:64px;height:64px;border-radius:18px;margin:0 auto 18px;background:var(--brand-50);color:var(--brand);display:flex;align-items:center;justify-content:center;}
+  .auth-sent .big-ic .ic{width:30px;height:30px;}
+  .auth-sent b{color:var(--text);}
+  .user-btn{gap:9px;padding:0 6px 0 6px;}
+  .avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#2F6BFF,#0B3D91);color:#fff;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .user-menu-head{padding:10px 10px 12px;border-bottom:1px solid var(--border);margin-bottom:6px;display:flex;gap:10px;align-items:center;}
+  .user-menu-head .avatar{width:36px;height:36px;font-size:14px;}
+  .user-menu-head b{display:block;font-size:13.5px;}
+  .user-menu-head small{display:block;color:var(--muted);font-size:12px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .menu-item.danger, .menu-item.danger .ic{color:var(--neg);}
+  @media (max-width:900px){
+    .auth{grid-template-columns:1fr;}
+    .auth-side{display:none;}
+    .auth-main{align-items:flex-start;padding:28px 20px 40px;}
+    .auth-mobile-brand{display:flex;align-items:center;gap:11px;margin:6px 0 30px;font-size:18px;font-weight:700;letter-spacing:-.02em;}
+    .auth-mobile-brand svg{width:40px;height:40px;border-radius:11px;}
+  }
+
   @media (hover:none){
     .btn, .punch-type-btn, .seg button, .missing-chip, .preset-btn, .nav-btn{min-height:42px;}
   }
 </style>
 </head>
-<body>
+<body class="locked booting">
 
 <!-- Ícones (traço único, estilo Lucide) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -535,8 +616,129 @@
     <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
     <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
     <symbol id="i-image-off" viewBox="0 0 24 24"><path d="M2 2l20 20M10.4 3H19a2 2 0 0 1 2 2v8.6M21 19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5c0-.6.2-1.1.6-1.4"/><path d="m21 15-3.1-3.1a2 2 0 0 0-1.8-.5M6 21l6.6-6.6"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.9 4.2A9.9 9.9 0 0 1 12 4c6.4 0 10 8 10 8a17.6 17.6 0 0 1-2.2 3.2M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M2 2l20 20M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
   </defs>
 </svg>
+
+<!-- Login / cadastro -->
+<div class="auth" id="authScreen">
+  <aside class="auth-side">
+    <div class="auth-brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#fff" fill-opacity=".14"/><circle cx="20" cy="20" r="11.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M20 20l6-6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M20 20l-5-3.6" stroke="#FF5A64" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="1.9" fill="#fff"/></svg>
+      Meu Ponto
+    </div>
+    <div class="auth-pitch">
+      <h2>Sua jornada sob controle, minuto a minuto.</h2>
+      <p>Registre o ponto com foto, acompanhe o banco de horas com as regras de tolerância e tenha seus dados guardados na nuvem.</p>
+      <ul class="auth-feats">
+        <li><span class="fi"><svg class="ic"><use href="#i-camera"/></svg></span>Batidas com foto e leitura automática</li>
+        <li><span class="fi"><svg class="ic"><use href="#i-hourglass"/></svg></span>Banco de horas calculado na hora</li>
+        <li><span class="fi"><svg class="ic"><use href="#i-shield"/></svg></span>Dados privados, só você acessa</li>
+      </ul>
+    </div>
+    <div class="auth-foot">© <span id="authYear"></span> Meu Ponto</div>
+  </aside>
+
+  <section class="auth-main">
+    <button class="nav-btn icon-only auth-theme" type="button" data-theme-toggle title="Alternar tema" aria-label="Alternar tema"><svg class="ic theme-dark-ic"><use href="#i-moon"/></svg><svg class="ic theme-light-ic"><use href="#i-sun"/></svg></button>
+    <div class="auth-card">
+      <div class="auth-mobile-brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="bm2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2459E0"/><stop offset="1" stop-color="#0B3D91"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#bm2)"/><circle cx="20" cy="20" r="11.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M20 20l6-6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M20 20l-5-3.6" stroke="#FF5A64" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="1.9" fill="#fff"/></svg>
+        Meu Ponto
+      </div>
+
+      <!-- Entrar -->
+      <div class="auth-view show" data-view="login">
+        <h1 class="auth-title">Bem-vindo de volta</h1>
+        <p class="auth-lead">Entre na sua conta para continuar.</p>
+        <form class="auth-form" id="loginForm" autocomplete="on" novalidate>
+          <label for="loginEmail">E-mail</label>
+          <div class="auth-field"><svg class="ic"><use href="#i-mail"/></svg><input type="email" id="loginEmail" name="email" autocomplete="username" placeholder="voce@exemplo.com" required></div>
+          <label for="loginPassword">Senha</label>
+          <div class="auth-field"><svg class="ic"><use href="#i-lock"/></svg><input type="password" id="loginPassword" name="password" class="has-toggle" autocomplete="current-password" placeholder="Sua senha" required>
+            <button type="button" class="pw-toggle" aria-label="Mostrar senha"><svg class="ic ic-on"><use href="#i-eye"/></svg><svg class="ic ic-off"><use href="#i-eye-off"/></svg></button></div>
+          <div class="auth-row">
+            <label class="check"><input type="checkbox" id="loginRemember" checked> Manter conectado</label>
+            <button type="button" class="link-btn" data-go="forgot">Esqueci a senha</button>
+          </div>
+          <button type="submit" class="btn btn-primary auth-submit"><span class="spin"></span><svg class="ic"><use href="#i-login"/></svg>Entrar</button>
+          <div class="status-line auth-msg" id="loginMsg"></div>
+        </form>
+        <p class="auth-switch">Ainda não tem conta? <button type="button" class="link-btn" data-go="signup">Criar conta</button></p>
+      </div>
+
+      <!-- Criar conta -->
+      <div class="auth-view" data-view="signup">
+        <button type="button" class="link-btn auth-back" data-go="login"><svg class="ic ic-sm"><use href="#i-arrow-left"/></svg>Voltar para o login</button>
+        <h1 class="auth-title">Criar conta</h1>
+        <p class="auth-lead">Leva menos de um minuto. Seus dados ficam só com você.</p>
+        <form class="auth-form" id="signupForm" autocomplete="on" novalidate>
+          <label for="signupName">Nome</label>
+          <div class="auth-field"><svg class="ic"><use href="#i-user"/></svg><input type="text" id="signupName" name="name" autocomplete="name" placeholder="Como quer ser chamado" required></div>
+          <label for="signupEmail">E-mail</label>
+          <div class="auth-field"><svg class="ic"><use href="#i-mail"/></svg><input type="email" id="signupEmail" name="email" autocomplete="username" placeholder="voce@exemplo.com" required></div>
+          <label for="signupPassword">Senha</label>
+          <div class="auth-field"><svg class="ic"><use href="#i-lock"/></svg><input type="password" id="signupPassword" name="new-password" class="has-toggle" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required>
+            <button type="button" class="pw-toggle" aria-label="Mostrar senha"><svg class="ic ic-on"><use href="#i-eye"/></svg><svg class="ic ic-off"><use href="#i-eye-off"/></svg></button></div>
+          <div class="pw-meter" id="signupMeter" data-lv="0"><span></span><span></span><span></span><span></span></div>
+          <div class="pw-hint" id="signupHint">Use letras, números e um símbolo para uma senha forte.</div>
+          <label for="signupPassword2">Confirmar senha</label>
+          <div class="auth-field"><svg class="ic"><use href="#i-lock"/></svg><input type="password" id="signupPassword2" name="confirm-password" autocomplete="new-password" placeholder="Repita a senha" required></div>
+          <button type="submit" class="btn btn-primary auth-submit"><span class="spin"></span><svg class="ic"><use href="#i-arrow-right"/></svg>Criar conta</button>
+          <div class="status-line auth-msg" id="signupMsg"></div>
+        </form>
+        <p class="auth-switch">Já tem conta? <button type="button" class="link-btn" data-go="login">Entrar</button></p>
+      </div>
+
+      <!-- Esqueci a senha -->
+      <div class="auth-view" data-view="forgot">
+        <button type="button" class="link-btn auth-back" data-go="login"><svg class="ic ic-sm"><use href="#i-arrow-left"/></svg>Voltar para o login</button>
+        <h1 class="auth-title">Esqueceu a senha?</h1>
+        <p class="auth-lead">Informe seu e-mail e enviaremos um link para você criar uma nova senha.</p>
+        <form class="auth-form" id="forgotForm" novalidate>
+          <label for="forgotEmail">E-mail</label>
+          <div class="auth-field"><svg class="ic"><use href="#i-mail"/></svg><input type="email" id="forgotEmail" name="email" autocomplete="username" placeholder="voce@exemplo.com" required></div>
+          <button type="submit" class="btn btn-primary auth-submit"><span class="spin"></span><svg class="ic"><use href="#i-mail"/></svg>Enviar link</button>
+          <div class="status-line auth-msg" id="forgotMsg"></div>
+        </form>
+      </div>
+
+      <!-- Nova senha (chega pelo link do e-mail) -->
+      <div class="auth-view" data-view="reset">
+        <h1 class="auth-title">Criar nova senha</h1>
+        <p class="auth-lead">Escolha uma nova senha para a sua conta.</p>
+        <form class="auth-form" id="resetForm" novalidate>
+          <input type="email" autocomplete="username" id="resetEmail" hidden>
+          <label for="resetPassword">Nova senha</label>
+          <div class="auth-field"><svg class="ic"><use href="#i-lock"/></svg><input type="password" id="resetPassword" class="has-toggle" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required>
+            <button type="button" class="pw-toggle" aria-label="Mostrar senha"><svg class="ic ic-on"><use href="#i-eye"/></svg><svg class="ic ic-off"><use href="#i-eye-off"/></svg></button></div>
+          <div class="pw-meter" id="resetMeter" data-lv="0"><span></span><span></span><span></span><span></span></div>
+          <label for="resetPassword2">Confirmar nova senha</label>
+          <div class="auth-field"><svg class="ic"><use href="#i-lock"/></svg><input type="password" id="resetPassword2" autocomplete="new-password" placeholder="Repita a senha" required></div>
+          <button type="submit" class="btn btn-primary auth-submit"><span class="spin"></span><svg class="ic"><use href="#i-key"/></svg>Salvar nova senha</button>
+          <div class="status-line auth-msg" id="resetMsg"></div>
+        </form>
+      </div>
+
+      <!-- Aviso: verifique o e-mail -->
+      <div class="auth-view auth-sent" data-view="sent">
+        <div class="big-ic"><svg class="ic"><use href="#i-mail"/></svg></div>
+        <h1 class="auth-title">Verifique seu e-mail</h1>
+        <p class="auth-lead" id="sentText">Enviamos um link para o seu e-mail.</p>
+        <button type="button" class="btn btn-ghost" data-go="login"><svg class="ic"><use href="#i-arrow-left"/></svg>Voltar para o login</button>
+      </div>
+    </div>
+  </section>
+</div>
 
 <header class="appbar">
   <div class="appbar-inner">
@@ -568,6 +770,13 @@
       </div>
       <span class="nav-sep"></span>
       <button class="nav-btn icon-only" id="btnTheme" title="Alternar tema claro/escuro" aria-label="Alternar tema"><svg class="ic theme-dark-ic"><use href="#i-moon"/></svg><svg class="ic theme-light-ic"><use href="#i-sun"/></svg></button>
+      <div class="menu-wrap" id="userMenuWrap" hidden>
+        <button class="nav-btn user-btn" id="btnUser" aria-haspopup="true" aria-expanded="false" title="Sua conta"><span class="avatar" id="userAvatar">?</span></button>
+        <div class="menu" id="userMenu" role="menu">
+          <div class="user-menu-head"><span class="avatar" id="userAvatar2">?</span><div><b id="userName">—</b><small id="userEmail">—</small></div></div>
+          <button class="menu-item danger" id="btnLogout" role="menuitem"><svg class="ic"><use href="#i-logout"/></svg><span>Sair da conta</span></button>
+        </div>
+      </div>
     </nav>
   </div>
 </header>
@@ -894,9 +1103,23 @@ const DEFAULT_BANCO_INICIO = '2026-08-03';
 const SUPABASE_URL = 'https://swjswlooxolztpuziwln.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_ibV7XHO7F3XmnNgHmzNRkA_qhgzLHHR';
 
+// "Manter conectado": sessão no localStorage (sobrevive ao fechar o navegador);
+// desmarcado, fica no sessionStorage (some ao fechar a aba).
+const REMEMBER_KEY = 'meuPonto_remember';
+const authStorage = {
+  getItem(k){ return localStorage.getItem(k) ?? sessionStorage.getItem(k); },
+  setItem(k, v){
+    if(localStorage.getItem(REMEMBER_KEY) === '0'){ sessionStorage.setItem(k, v); localStorage.removeItem(k); }
+    else { localStorage.setItem(k, v); sessionStorage.removeItem(k); }
+  },
+  removeItem(k){ localStorage.removeItem(k); sessionStorage.removeItem(k); },
+};
 const supabaseClient = (SUPABASE_URL.startsWith('http') && window.supabase)
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { storage: authStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
   : null;
+let currentUser = null;
+// Arquivos de cada usuário ficam na pasta <id do usuário>/ do bucket.
+const userPath = (p) => currentUser ? `${currentUser.id}/${p}` : p;
 
 // ---------- fotos/anexos: Supabase Storage (bucket binário, não texto no banco) ----------
 const PHOTOS_BUCKET = 'fotos';
@@ -975,21 +1198,21 @@ function makeSupabaseStorage(){
   return {
     async get(key, def){
       try{
-        const { data, error } = await supabaseClient.from('kv_store').select('value').eq('key', key).maybeSingle();
+        const { data, error } = await supabaseClient.from('kv_store').select('value').eq('user_id', currentUser.id).eq('key', key).maybeSingle();
         if(error) throw error;
         return { value: data ? data.value : (def === false ? null : def) };
       }catch(e){
         console.error('Supabase get error', e);
-        return { value: def === false ? null : def };
+        return { value: def === false ? null : def, error: e };
       }
     },
     async set(key, value, ignore){
-      const { error } = await supabaseClient.from('kv_store').upsert({ key, value, updated_at: new Date().toISOString() });
+      const { error } = await supabaseClient.from('kv_store').upsert({ user_id: currentUser.id, key, value, updated_at: new Date().toISOString() }, { onConflict: 'user_id,key' });
       if(error){ console.error('Supabase set error', error); throw error; }
       return true;
     },
     async delete(key, ignore){
-      const { error } = await supabaseClient.from('kv_store').delete().eq('key', key);
+      const { error } = await supabaseClient.from('kv_store').delete().eq('user_id', currentUser.id).eq('key', key);
       if(error){ console.error('Supabase delete error', error); throw error; }
       return true;
     }
@@ -999,9 +1222,12 @@ if(!window.storage){
   window.storage = supabaseClient ? makeSupabaseStorage() : makeIndexedDbStorage();
 }
 
+let dataLoaded = false; // só grava depois de ler o banco com sucesso
 async function loadData(){
+  const res = await window.storage.get(STORAGE_KEY, false);
+  if(res && res.error) throw res.error;
+  dataLoaded = true;
   try{
-    const res = await window.storage.get(STORAGE_KEY, false);
     if(res && res.value){
       const parsed = JSON.parse(res.value);
       if(Array.isArray(parsed.jornadaPeriods) && parsed.jornadaPeriods.length){
@@ -1016,7 +1242,8 @@ async function loadData(){
       return { jornadaPeriods: [{ vigenciaDesde:'0000-01-01', almocoMin:60, horarios:null, metaPorDia }], entries: parsed.entries ?? {}, bancoInicio: parsed.bancoInicio !== undefined ? parsed.bancoInicio : DEFAULT_BANCO_INICIO };
     }
   }catch(e){}
-  return { jornadaPeriods: [{ vigenciaDesde:'0000-01-01', almocoMin:60, horarios:null, metaPorDia: {...DEFAULT_META_POR_DIA} }], entries: {}, bancoInicio: DEFAULT_BANCO_INICIO };
+  // conta nova: sem filtro de início do banco de horas
+  return { jornadaPeriods: [{ vigenciaDesde:'0000-01-01', almocoMin:60, horarios:null, metaPorDia: {...DEFAULT_META_POR_DIA} }], entries: {}, bancoInicio: null };
 }
 // Fotos excluídas nesta sessão: não devem voltar no merge do persist().
 const deletedFotoKeys = new Set();
@@ -1039,6 +1266,7 @@ async function mergeRemoteFotos(){
   }catch(e){ console.error('Falha ao mesclar fotos do banco', e); }
 }
 async function persist(){
+  if(!dataLoaded){ showStatus('analyzeStatus','error','Seus dados ainda não foram carregados — recarregue a página antes de salvar.'); return; }
   await mergeRemoteFotos();
   try{ await window.storage.set(STORAGE_KEY, JSON.stringify(state), false); }
   catch(e){ console.error(e); showStatus('analyzeStatus','error','Não foi possível salvar. Tente novamente.'); }
@@ -1275,7 +1503,7 @@ document.getElementById('btnRegister').addEventListener('click', async ()=>{
   if(pendingImage){
     if(!state.entries[dateStr].fotos) state.entries[dateStr].fotos = {};
     deletedFotoKeys.delete(`${dateStr}:${selectedType}`);
-    const path = `punch/${dateStr}-${selectedType}.jpg`;
+    const path = userPath(`punch/${dateStr}-${selectedType}.jpg`);
     try{
       if(supabaseClient){
         await uploadPhotoFile(path, pendingImage.base64, pendingImage.mimeType);
@@ -1908,7 +2136,7 @@ document.getElementById('btnSaveDayEdit').addEventListener('click', async ()=>{
     try{
       if(supabaseClient){
         const ext = guessExt(dayEditPendingFile.mimeType, dayEditPendingFile.filename);
-        const path = `anexo/${dayEditTarget}.${ext}`;
+        const path = userPath(`anexo/${dayEditTarget}.${ext}`);
         await uploadPhotoFile(path, dayEditPendingFile.base64, dayEditPendingFile.mimeType);
         attachMeta = { filename: dayEditPendingFile.filename, mimeType: dayEditPendingFile.mimeType, storage: true, path };
       } else {
@@ -2386,12 +2614,14 @@ document.getElementById('btnSaveSettings').addEventListener('click', async ()=>{
 async function runAutoBackupIfNeeded(){
   if(!supabaseClient) return;
   const today = todayStr();
-  if(localStorage.getItem('meuPonto_lastAutoBackup') === today) return;
+  const flagKey = `meuPonto_lastAutoBackup:${currentUser.id}`;
+  if(localStorage.getItem(flagKey) === today) return;
   try{
-    await supabaseClient.from('backups').upsert({ id: today, snapshot: JSON.stringify(state), created_at: new Date().toISOString() });
+    const { error } = await supabaseClient.from('backups').upsert({ user_id: currentUser.id, id: today, snapshot: JSON.stringify(state), created_at: new Date().toISOString() }, { onConflict: 'user_id,id' });
+    if(error) throw error;
     const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 30);
     await supabaseClient.from('backups').delete().lt('id', cutoff.toISOString().slice(0,10));
-    localStorage.setItem('meuPonto_lastAutoBackup', today);
+    localStorage.setItem(flagKey, today);
   }catch(e){
     console.error('Falha no backup automático', e);
   }
@@ -2401,10 +2631,14 @@ async function runAutoBackupIfNeeded(){
 async function relinkOrphanPhotos(){
   if(!supabaseClient) return;
   try{
-    const { data, error } = await supabaseClient.storage.from(PHOTOS_BUCKET).list('punch', { limit: 1000, sortBy: { column: 'name', order: 'desc' } });
-    if(error) throw error;
+    const files = [];
+    for(const folder of [userPath('punch'), 'punch']){
+      const { data, error } = await supabaseClient.storage.from(PHOTOS_BUCKET).list(folder, { limit: 1000, sortBy: { column: 'name', order: 'desc' } });
+      if(error) throw error;
+      for(const f of (data || [])) files.push({ name: f.name, folder });
+    }
     let changed = false;
-    for(const file of (data || [])){
+    for(const file of files){
       const m = /^(\d{4}-\d{2}-\d{2})-(entrada|saidaAlmoco|voltaAlmoco|saida)\.jpg$/.exec(file.name);
       if(!m) continue;
       const [, d, t] = m;
@@ -2412,7 +2646,7 @@ async function relinkOrphanPhotos(){
       if(!entry || !entry[t]) continue; // só religa se o dia e a batida existem
       if(!entry.fotos) entry.fotos = {};
       if(entry.fotos[t]) continue;
-      entry.fotos[t] = { mimeType: 'image/jpeg', storage: true, path: `punch/${file.name}` };
+      entry.fotos[t] = { mimeType: 'image/jpeg', storage: true, path: `${file.folder}/${file.name}` };
       changed = true;
     }
     if(changed){ await persist(); renderAll(); }
@@ -2420,11 +2654,11 @@ async function relinkOrphanPhotos(){
 }
 
 // ---------- tema, menu "Exportar" e fechamento de modais ----------
-document.getElementById('btnTheme').addEventListener('click', ()=>{
+document.querySelectorAll('#btnTheme, [data-theme-toggle]').forEach(b=> b.addEventListener('click', ()=>{
   const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', next);
   localStorage.setItem('meuPonto_theme', next);
-});
+}));
 const exportMenu = document.getElementById('exportMenu');
 const exportMenuBtn = document.getElementById('btnExportMenu');
 function setExportMenu(open){
@@ -2537,10 +2771,214 @@ const timePicker = (function(){
   return { open, close };
 })();
 
-// ---------- init ----------
-(async function init(){
+// ---------- login, cadastro e recuperação de senha ----------
+const authScreen = document.getElementById('authScreen');
+document.getElementById('authYear').textContent = new Date().getFullYear();
+function showAuthView(name){
+  authScreen.querySelectorAll('.auth-view').forEach(v=> v.classList.toggle('show', v.dataset.view === name));
+  authScreen.querySelectorAll('.auth-msg').forEach(m=> m.className = 'status-line auth-msg');
+  const first = authScreen.querySelector(`.auth-view[data-view="${name}"] input:not([hidden])`);
+  if(first && matchMedia('(pointer:fine)').matches) setTimeout(()=> first.focus(), 30);
+}
+authScreen.querySelectorAll('[data-go]').forEach(b=> b.addEventListener('click', ()=>{
+  const go = b.dataset.go;
+  // leva o e-mail digitado de uma tela para a outra
+  const typed = authScreen.querySelector('.auth-view.show input[type=email]');
+  if(typed && typed.value) authScreen.querySelectorAll('input[type=email]').forEach(i=>{ if(!i.value) i.value = typed.value; });
+  showAuthView(go);
+}));
+authScreen.querySelectorAll('.pw-toggle').forEach(b=> b.addEventListener('click', ()=>{
+  const input = b.parentElement.querySelector('input');
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  b.classList.toggle('on', show);
+  b.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
+}));
+function authMsg(id, kind, text){ const el = document.getElementById(id); el.className = `status-line auth-msg show ${kind}`; el.textContent = text; }
+function setBusy(form, busy){ const b = form.querySelector('.auth-submit'); b.disabled = busy; b.classList.toggle('loading', busy); }
+const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+function passwordLevel(p){
+  if(!p) return 0;
+  let lv = 0;
+  if(p.length >= 8) lv++;
+  if(/[a-z]/.test(p) && /[A-Z]/.test(p)) lv++;
+  if(/\d/.test(p)) lv++;
+  if(/[^A-Za-z0-9]/.test(p)) lv++;
+  return Math.max(1, lv);
+}
+[['signupPassword','signupMeter'],['resetPassword','resetMeter']].forEach(([inp, meter])=>{
+  document.getElementById(inp).addEventListener('input', ev=> document.getElementById(meter).dataset.lv = passwordLevel(ev.target.value));
+});
+function authErrorText(err){
+  const m = (err && (err.message || err.error_description || String(err))) || '';
+  if(/invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
+  if(/email not confirmed/i.test(m)) return 'Seu e-mail ainda não foi confirmado. Abra o link que enviamos para ele.';
+  if(/already registered|already been registered|user already exists/i.test(m)) return 'Já existe uma conta com esse e-mail. Tente entrar ou recuperar a senha.';
+  if(/password should be at least|weak password|password is too weak/i.test(m)) return 'Senha muito fraca. Use pelo menos 8 caracteres, com letras e números.';
+  if(/rate limit|too many|security purposes/i.test(m)) return 'Muitas tentativas seguidas. Aguarde um pouco e tente de novo.';
+  if(/failed to fetch|network/i.test(m)) return 'Sem conexão com o servidor. Verifique sua internet.';
+  if(/same.*password|different from the old/i.test(m)) return 'A nova senha precisa ser diferente da anterior.';
+  return 'Não foi possível concluir: ' + m;
+}
+const appUrl = () => location.origin + location.pathname;
+
+// Entrar
+const loginForm = document.getElementById('loginForm');
+document.getElementById('loginEmail').value = localStorage.getItem('meuPonto_lastEmail') || '';
+document.getElementById('loginRemember').checked = localStorage.getItem(REMEMBER_KEY) !== '0';
+loginForm.addEventListener('submit', async (ev)=>{
+  ev.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const password = document.getElementById('loginPassword').value;
+  const remember = document.getElementById('loginRemember').checked;
+  if(!validEmail(email)) return authMsg('loginMsg','error','Informe um e-mail válido.');
+  if(!password) return authMsg('loginMsg','error','Informe sua senha.');
+  setBusy(loginForm, true);
+  localStorage.setItem(REMEMBER_KEY, remember ? '1' : '0'); // precisa vir antes do login (define onde a sessão fica)
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  setBusy(loginForm, false);
+  if(error) return authMsg('loginMsg','error', authErrorText(error));
+  if(remember){
+    localStorage.setItem('meuPonto_lastEmail', email);
+    // oferece salvar a senha no gerenciador do navegador
+    if(window.PasswordCredential){ try{ await navigator.credentials.store(new PasswordCredential({ id: email, password, name: email })); }catch(e){} }
+  } else localStorage.removeItem('meuPonto_lastEmail');
+  document.getElementById('loginPassword').value = '';
+  enterApp(data.user);
+});
+
+// Criar conta
+const signupForm = document.getElementById('signupForm');
+signupForm.addEventListener('submit', async (ev)=>{
+  ev.preventDefault();
+  const name = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+  const p1 = document.getElementById('signupPassword').value;
+  const p2 = document.getElementById('signupPassword2').value;
+  if(!name) return authMsg('signupMsg','error','Informe seu nome.');
+  if(!validEmail(email)) return authMsg('signupMsg','error','Informe um e-mail válido.');
+  if(p1.length < 8) return authMsg('signupMsg','error','A senha precisa ter pelo menos 8 caracteres.');
+  if(p1 !== p2) return authMsg('signupMsg','error','As senhas não conferem.');
+  setBusy(signupForm, true);
+  localStorage.setItem(REMEMBER_KEY, '1');
+  const { data, error } = await supabaseClient.auth.signUp({ email, password: p1, options: { data: { name }, emailRedirectTo: appUrl() } });
+  setBusy(signupForm, false);
+  if(error) return authMsg('signupMsg','error', authErrorText(error));
+  // e-mail já cadastrado: o Supabase devolve um usuário sem identidades
+  if(data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0)
+    return authMsg('signupMsg','error','Já existe uma conta com esse e-mail. Tente entrar ou recuperar a senha.');
+  localStorage.setItem('meuPonto_lastEmail', email);
+  if(data.session) return enterApp(data.user); // confirmação de e-mail desligada no Supabase
+  document.getElementById('sentText').innerHTML = `Enviamos um link de confirmação para <b>${escHtml(email)}</b>. Abra o e-mail e clique no link para ativar sua conta.`;
+  document.getElementById('loginEmail').value = email;
+  showAuthView('sent');
+});
+
+// Esqueci a senha (envia o link; a troca acontece na tela "reset")
+const forgotForm = document.getElementById('forgotForm');
+forgotForm.addEventListener('submit', async (ev)=>{
+  ev.preventDefault();
+  const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
+  if(!validEmail(email)) return authMsg('forgotMsg','error','Informe um e-mail válido.');
+  setBusy(forgotForm, true);
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: appUrl() });
+  setBusy(forgotForm, false);
+  if(error) return authMsg('forgotMsg','error', authErrorText(error));
+  document.getElementById('sentText').innerHTML = `Se existir uma conta com <b>${escHtml(email)}</b>, você vai receber um link para criar uma nova senha.`;
+  showAuthView('sent');
+});
+
+// Nova senha (usuário chegou pelo link de recuperação)
+const resetForm = document.getElementById('resetForm');
+resetForm.addEventListener('submit', async (ev)=>{
+  ev.preventDefault();
+  const p1 = document.getElementById('resetPassword').value;
+  const p2 = document.getElementById('resetPassword2').value;
+  if(p1.length < 8) return authMsg('resetMsg','error','A senha precisa ter pelo menos 8 caracteres.');
+  if(p1 !== p2) return authMsg('resetMsg','error','As senhas não conferem.');
+  setBusy(resetForm, true);
+  const { data, error } = await supabaseClient.auth.updateUser({ password: p1 });
+  setBusy(resetForm, false);
+  if(error) return authMsg('resetMsg','error', authErrorText(error));
+  history.replaceState(null, '', appUrl());
+  enterApp(data.user);
+});
+
+// Menu da conta
+const userMenu = document.getElementById('userMenu');
+const userBtn = document.getElementById('btnUser');
+function setUserMenu(open){ userMenu.classList.toggle('show', open); userBtn.setAttribute('aria-expanded', String(open)); }
+userBtn.addEventListener('click', (ev)=>{ ev.stopPropagation(); setUserMenu(!userMenu.classList.contains('show')); });
+document.addEventListener('click', (ev)=>{ if(!ev.target.closest('#userMenuWrap')) setUserMenu(false); });
+document.addEventListener('keydown', (ev)=>{ if(ev.key === 'Escape') setUserMenu(false); });
+document.getElementById('btnLogout').addEventListener('click', async ()=>{
+  await supabaseClient.auth.signOut();
+  location.reload();
+});
+function fillUserMenu(user){
+  const name = (user.user_metadata && user.user_metadata.name) || user.email.split('@')[0];
+  const initial = name.trim().charAt(0).toUpperCase() || '?';
+  document.getElementById('userAvatar').textContent = initial;
+  document.getElementById('userAvatar2').textContent = initial;
+  document.getElementById('userName').textContent = name;
+  document.getElementById('userEmail').textContent = user.email;
+  document.getElementById('btnUser').title = `${name} (${user.email})`;
+  document.getElementById('userMenuWrap').hidden = false;
+}
+
+function enterApp(user){
+  currentUser = user;
+  fillUserMenu(user);
+  document.body.classList.remove('locked', 'booting');
+  startApp();
+}
+function showLogin(view = 'login'){
+  document.body.classList.add('locked');
+  document.body.classList.remove('booting');
+  showAuthView(view);
+}
+async function bootAuth(){
+  if(!supabaseClient){ document.body.classList.remove('locked','booting'); startApp(); return; } // modo offline (IndexedDB)
+  const recovering = /type=recovery/.test(location.hash);
+  supabaseClient.auth.onAuthStateChange((event, session)=>{
+    if(event === 'PASSWORD_RECOVERY'){
+      document.getElementById('resetEmail').value = session && session.user ? session.user.email : '';
+      showLogin('reset');
+    } else if(event === 'SIGNED_OUT' && appStarted){
+      location.reload();
+    }
+  });
+  const { data } = await supabaseClient.auth.getSession();
+  const session = data && data.session;
+  if(recovering){
+    if(session){ document.getElementById('resetEmail').value = session.user.email; showLogin('reset'); }
+    else showLogin('forgot');
+    return;
+  }
+  if(/error_description=/.test(location.hash)){
+    const p = new URLSearchParams(location.hash.slice(1));
+    showLogin('login');
+    authMsg('loginMsg','error','Link inválido ou expirado: ' + (p.get('error_description') || '').replace(/\+/g,' '));
+    history.replaceState(null, '', appUrl());
+    return;
+  }
+  if(session){
+    if(location.hash.includes('access_token')) history.replaceState(null, '', appUrl());
+    enterApp(session.user);
+  } else showLogin('login');
+}
+
+// ---------- init (roda uma vez, depois do login) ----------
+let appStarted = false;
+async function startApp(){
+  if(appStarted) return;
+  appStarted = true;
   document.getElementById('punchDate').value = todayStr();
-  state = await loadData();
+  try{ state = await loadData(); }
+  catch(e){
+    console.error('Falha ao carregar dados', e);
+    showStatus('analyzeStatus','error','Não foi possível carregar seus dados. Verifique a conexão e recarregue a página.');
+  }
   document.getElementById('bancoInicio').addEventListener('change', async (ev)=>{
     state.bancoInicio = ev.target.value || null;
     renderAll();
@@ -2553,9 +2991,9 @@ const timePicker = (function(){
   });
   selectNextPendingType();
   renderAll();
-  runAutoBackupIfNeeded();
-  relinkOrphanPhotos();
-})();
+  if(dataLoaded){ runAutoBackupIfNeeded(); relinkOrphanPhotos(); }
+}
+bootAuth();
 </script>
 </body>
 </html>
