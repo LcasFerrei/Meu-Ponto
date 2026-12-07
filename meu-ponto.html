@@ -627,6 +627,32 @@
   #btnInstall{color:var(--brand);}
   #btnInstall:hover{background:var(--brand-50);border-color:var(--brand-100);}
 
+  /* ---------- tutorial de boas-vindas ---------- */
+  .tour-modal{max-width:460px;}
+  .tour-step{display:none;}
+  .tour-step.show{display:block;animation:pop .18s ease-out;}
+  .tour-art{width:64px;height:64px;border-radius:18px;margin:4px 0 16px;background:var(--brand-50);color:var(--brand);display:flex;align-items:center;justify-content:center;}
+  .tour-art .ic{width:30px;height:30px;}
+  .tour-step h3{font-size:20px;margin:0 0 8px;}
+  .tour-step > p{font-size:14px;color:var(--muted);line-height:1.55;margin:0 0 14px;}
+  .tour-points{list-style:none;padding:0;margin:0;display:grid;gap:8px;}
+  .tour-points li{display:flex;gap:11px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:12px;font-size:13.5px;line-height:1.45;color:var(--text);}
+  .tour-points li .ic{flex-shrink:0;color:var(--brand);margin-top:1px;}
+  .tour-points li small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;}
+  .tour-foot{display:flex;align-items:center;justify-content:space-between;gap:10px 12px;margin-top:20px;flex-wrap:wrap;}
+  .tour-nav{margin-left:auto;align-items:center;}
+  .tour-dots{display:flex;gap:6px;}
+  .tour-dots span{width:7px;height:7px;border-radius:99px;background:var(--border-strong);transition:.2s;}
+  .tour-dots span.on{width:20px;background:var(--brand);}
+  .tour-nav{display:flex;gap:8px;}
+  .tour-nav .btn{width:auto;margin:0;padding:0 16px;height:40px;}
+  .tour-nav [hidden]{display:none !important;}
+  .tour-skip{background:none;border:none;color:var(--subtle);font-size:13px;font-weight:600;cursor:pointer;padding:6px 0;}
+  .tour-skip:hover{color:var(--text);}
+  .onboarding .hide-onboarding{display:none !important;}
+  .show-onboarding{display:none;}
+  .onboarding .show-onboarding{display:block;}
+
   @media (hover:none){
     .btn, .punch-type-btn, .seg button, .missing-chip, .preset-btn, .nav-btn{min-height:42px;}
   }
@@ -844,6 +870,7 @@
         <button class="nav-btn user-btn" id="btnUser" aria-haspopup="true" aria-expanded="false" title="Sua conta"><span class="avatar" id="userAvatar">?</span></button>
         <div class="menu" id="userMenu" role="menu">
           <div class="user-menu-head"><span class="avatar" id="userAvatar2">?</span><div><b id="userName">—</b><small id="userEmail">—</small></div></div>
+          <button class="menu-item" id="btnTour" role="menuitem"><svg class="ic"><use href="#i-sparkles"/></svg><span>Ver tutorial</span></button>
           <button class="menu-item danger" id="btnLogout" role="menuitem"><svg class="ic"><use href="#i-logout"/></svg><span>Sair da conta</span></button>
         </div>
       </div>
@@ -870,6 +897,7 @@
     <button class="drawer-item" data-proxy="btnExportBackup"><span class="di"><svg class="ic"><use href="#i-database"/></svg></span><span>Backup (JSON)<small>Cópia completa dos dados</small></span></button>
     <div class="drawer-label">App</div>
     <button class="drawer-item accent" data-proxy="btnInstall" id="drawerInstall" hidden><span class="di"><svg class="ic"><use href="#i-phone"/></svg></span><span>Instalar app<small>Na tela inicial do celular</small></span></button>
+    <button class="drawer-item" data-proxy="btnTour"><span class="di"><svg class="ic"><use href="#i-sparkles"/></svg></span><span>Ver tutorial<small>Como o app funciona</small></span></button>
     <button class="drawer-item" id="drawerTheme" data-keep-open><span class="di"><svg class="ic theme-dark-ic"><use href="#i-moon"/></svg><svg class="ic theme-light-ic"><use href="#i-sun"/></svg></span><span>Modo escuro</span><span class="switch" aria-hidden="true"></span></button>
   </nav>
   <div class="drawer-foot">
@@ -983,14 +1011,15 @@
   <div class="modal" id="jornadaModal" style="max-width:660px;">
     <div class="modal-head">
       <div>
-        <h3>Jornada padrão</h3>
+        <h3 id="jornadaTitle">Jornada padrão</h3>
         <p class="modal-hint">Configure seu horário de entrada e saída — a meta diária é calculada automaticamente.</p>
       </div>
       <button type="button" class="icon-btn modal-close" data-close aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
 
-    <div class="vigencia-info" id="jornadaVigenciaInfo"></div>
-    <button type="button" class="link-btn" id="btnToggleHistorico" style="margin-top:0;">Ver histórico de jornadas</button>
+    <div class="vigencia-info show-onboarding"><b>Último passo:</b> escolha um modelo pronto ou ajuste o horário de cada dia. Desmarque os dias em que você não trabalha. Dá pra mudar depois em <b>Jornada</b>, no menu.</div>
+    <div class="vigencia-info hide-onboarding" id="jornadaVigenciaInfo"></div>
+    <button type="button" class="link-btn hide-onboarding" id="btnToggleHistorico" style="margin-top:0;">Ver histórico de jornadas</button>
     <div id="jornadaHistorico" style="display:none;margin:10px 0 4px;"></div>
 
     <label>Modelo rápido</label>
@@ -1003,7 +1032,7 @@
 
     <div class="row2" style="margin-top:4px;">
       <div><label for="jornadaAlmocoMin">Intervalo de almoço (min)</label><input type="number" id="jornadaAlmocoMin" min="0" max="240" value="60"></div>
-      <div><label for="jornadaVigenciaDesde">Vigente a partir de</label><input type="date" id="jornadaVigenciaDesde"></div>
+      <div class="hide-onboarding"><label for="jornadaVigenciaDesde">Vigente a partir de</label><input type="date" id="jornadaVigenciaDesde"></div>
     </div>
 
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px;">
@@ -1131,6 +1160,69 @@
     </div>
 
     <button class="btn btn-ghost" id="btnInstallClose">Agora não</button>
+  </div>
+</div>
+
+<!-- Tutorial de boas-vindas -->
+<div class="overlay" id="tourOverlay" data-cancel="btnTourSkip">
+  <div class="modal tour-modal" role="dialog" aria-labelledby="tourTitle">
+    <div class="tour-step" data-step="0">
+      <div class="tour-art"><svg class="ic"><use href="#i-sparkles"/></svg></div>
+      <h3 id="tourTitle">Bem-vindo ao Meu Ponto<span id="tourName"></span>!</h3>
+      <p>Aqui você registra suas batidas, guarda os comprovantes e acompanha o banco de horas, sem planilha. Leva um minuto pra entender como funciona.</p>
+      <ul class="tour-points">
+        <li><svg class="ic"><use href="#i-clock"/></svg><span>Registre as 4 batidas do dia<small>Entrada, saída e volta do almoço, saída</small></span></li>
+        <li><svg class="ic"><use href="#i-hourglass"/></svg><span>Veja o saldo do banco de horas<small>Atualizado a cada batida</small></span></li>
+        <li><svg class="ic"><use href="#i-sliders"/></svg><span>No fim, você configura a sua jornada</span></li>
+      </ul>
+    </div>
+    <div class="tour-step" data-step="1">
+      <div class="tour-art"><svg class="ic"><use href="#i-camera"/></svg></div>
+      <h3>Bater o ponto</h3>
+      <p>No card <b>Bater o ponto</b>, o app já escolhe a próxima batida do dia pra você.</p>
+      <ul class="tour-points">
+        <li><svg class="ic"><use href="#i-zap"/></svg><span>Toque em <b>Agora</b> e em <b>Registrar batida</b><small>Ou digite o horário, se esqueceu de registrar na hora</small></span></li>
+        <li><svg class="ic"><use href="#i-camera"/></svg><span>Ou fotografe o comprovante do relógio<small>A IA lê o horário e a foto fica guardada como prova</small></span></li>
+        <li><svg class="ic"><use href="#i-calendar-edit"/></svg><span>Errou ou faltou?<small>Use “Corrigir o dia” para ajustar horários ou marcar atestado, licença ou folga</small></span></li>
+      </ul>
+    </div>
+    <div class="tour-step" data-step="2">
+      <div class="tour-art"><svg class="ic"><use href="#i-hourglass"/></svg></div>
+      <h3>Banco de horas</h3>
+      <p>Cada dia é comparado com a sua jornada. O que passar vira crédito, o que faltar vira débito.</p>
+      <ul class="tour-points">
+        <li><svg class="ic"><use href="#i-info"/></svg><span>Regra de tolerância do DRH<small>Diferenças de até 10 min no dia são ignoradas, e cada atraso ou saída antecipada de até 5 min também</small></span></li>
+        <li><svg class="ic"><use href="#i-calendar"/></svg><span>“Contando desde”<small>Escolha a partir de que dia o saldo começa a ser somado</small></span></li>
+        <li><svg class="ic"><use href="#i-sun"/></svg><span>Dia sem jornada prevista<small>Tudo que for trabalhado nele conta como hora extra</small></span></li>
+      </ul>
+    </div>
+    <div class="tour-step" data-step="3">
+      <div class="tour-art"><svg class="ic"><use href="#i-list"/></svg></div>
+      <h3>Registros e relatórios</h3>
+      <p>Tudo fica salvo na sua conta e aparece em qualquer aparelho em que você entrar.</p>
+      <ul class="tour-points">
+        <li><svg class="ic"><use href="#i-list"/></svg><span>Registros por semana ou mês<small>Com aviso dos dias com batida faltando</small></span></li>
+        <li><svg class="ic"><use href="#i-plane"/></svg><span>Férias<small>Lance o período e esses dias não contam como débito</small></span></li>
+        <li><svg class="ic"><use href="#i-download"/></svg><span>Exportar<small>Planilha, PDF para imprimir ou backup completo</small></span></li>
+      </ul>
+    </div>
+    <div class="tour-step" data-step="4">
+      <div class="tour-art"><svg class="ic"><use href="#i-sliders"/></svg></div>
+      <h3>Agora, a sua escala</h3>
+      <p>Para o saldo sair certo, o app precisa saber o seu horário: em que dias você trabalha, a que horas entra e sai, e quanto tempo tem de almoço.</p>
+      <ul class="tour-points">
+        <li><svg class="ic"><use href="#i-target"/></svg><span>A meta de cada dia é calculada sozinha<small>Saída − entrada − almoço</small></span></li>
+        <li><svg class="ic"><use href="#i-history"/></svg><span>Mudou de escala depois?<small>Salve uma nova jornada com data de início. Os dias anteriores não mudam.</small></span></li>
+      </ul>
+    </div>
+    <div class="tour-foot">
+      <div class="tour-dots" id="tourDots"></div>
+      <div class="tour-nav">
+        <button class="tour-skip" id="btnTourSkip">Pular</button>
+        <button class="btn btn-ghost" id="btnTourBack">Voltar</button>
+        <button class="btn btn-primary" id="btnTourNext">Próximo</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1381,7 +1473,8 @@ async function loadData(){
     if(res && res.value){
       const parsed = JSON.parse(res.value);
       if(Array.isArray(parsed.jornadaPeriods) && parsed.jornadaPeriods.length){
-        return { jornadaPeriods: parsed.jornadaPeriods, entries: parsed.entries ?? {}, bancoInicio: parsed.bancoInicio !== undefined ? parsed.bancoInicio : DEFAULT_BANCO_INICIO };
+        // quem já tinha dados antes do tutorial existir não precisa vê-lo
+        return { jornadaPeriods: parsed.jornadaPeriods, entries: parsed.entries ?? {}, bancoInicio: parsed.bancoInicio !== undefined ? parsed.bancoInicio : DEFAULT_BANCO_INICIO, onboardingDone: parsed.onboardingDone ?? true };
       }
       // migração: versões antigas guardavam uma única jornada, sem data de vigência
       let metaPorDia = parsed.metaPorDia;
@@ -1389,11 +1482,11 @@ async function loadData(){
         const v = parsed.metaDiariaMin ?? 528;
         metaPorDia = {0:0, 1:v, 2:v, 3:v, 4:v, 5:v, 6:0};
       }
-      return { jornadaPeriods: [{ vigenciaDesde:'0000-01-01', almocoMin:60, horarios:null, metaPorDia }], entries: parsed.entries ?? {}, bancoInicio: parsed.bancoInicio !== undefined ? parsed.bancoInicio : DEFAULT_BANCO_INICIO };
+      return { jornadaPeriods: [{ vigenciaDesde:'0000-01-01', almocoMin:60, horarios:null, metaPorDia }], entries: parsed.entries ?? {}, bancoInicio: parsed.bancoInicio !== undefined ? parsed.bancoInicio : DEFAULT_BANCO_INICIO, onboardingDone: true };
     }
   }catch(e){}
   // conta nova: sem filtro de início do banco de horas
-  return { jornadaPeriods: [{ vigenciaDesde:'0000-01-01', almocoMin:60, horarios:null, metaPorDia: {...DEFAULT_META_POR_DIA} }], entries: {}, bancoInicio: null };
+  return { jornadaPeriods: [{ vigenciaDesde:'0000-01-01', almocoMin:60, horarios:null, metaPorDia: {...DEFAULT_META_POR_DIA} }], entries: {}, bancoInicio: null, onboardingDone: false };
 }
 // Fotos excluídas nesta sessão: não devem voltar no merge do persist().
 const deletedFotoKeys = new Set();
@@ -2736,7 +2829,17 @@ document.getElementById('btnCopiarParaTodos').addEventListener('click', ()=>{
 });
 
 const settingsOverlay = document.getElementById('settingsOverlay');
+// Modo "primeira configuração" (fim do tutorial): sem vigência nem histórico — a jornada vale desde sempre.
+let jornadaOnboarding = false;
+function setJornadaOnboarding(on){
+  jornadaOnboarding = on;
+  settingsOverlay.classList.toggle('onboarding', on);
+  document.getElementById('jornadaTitle').textContent = on ? 'Sua escala de trabalho' : 'Jornada padrão';
+  document.getElementById('btnSaveSettings').textContent = on ? 'Salvar e começar' : 'Salvar jornada';
+  document.getElementById('btnCloseSettings').textContent = on ? 'Configurar depois' : 'Cancelar';
+}
 document.getElementById('btnSettings').addEventListener('click', ()=>{
+  setJornadaOnboarding(false);
   const latest = state.jornadaPeriods[state.jornadaPeriods.length-1];
   document.getElementById('jornadaAlmocoMin').value = latest.almocoMin ?? 60;
   document.getElementById('jornadaVigenciaDesde').value = todayStr();
@@ -2746,18 +2849,33 @@ document.getElementById('btnSettings').addEventListener('click', ()=>{
   buildDaySelector();
   settingsOverlay.classList.add('show');
 });
-document.getElementById('btnCloseSettings').addEventListener('click', ()=> settingsOverlay.classList.remove('show'));
+document.getElementById('btnCloseSettings').addEventListener('click', ()=>{
+  if(jornadaOnboarding) showStatus('analyzeStatus','info','Sua jornada não foi alterada. Ajuste quando quiser em Jornada, no menu.');
+  setJornadaOnboarding(false);
+  settingsOverlay.classList.remove('show');
+});
 document.getElementById('btnSaveSettings').addEventListener('click', async ()=>{
   const vigenciaDesde = document.getElementById('jornadaVigenciaDesde').value || todayStr();
   const { metaPorDia, horarios, almocoMin } = readDaySelectorValues();
   const newPeriod = { vigenciaDesde, almocoMin, horarios, metaPorDia: { 0:0, 1:metaPorDia[1]||0, 2:metaPorDia[2]||0, 3:metaPorDia[3]||0, 4:metaPorDia[4]||0, 5:metaPorDia[5]||0, 6:0 } };
-  state.jornadaPeriods = state.jornadaPeriods
-    .filter(p => p.vigenciaDesde !== vigenciaDesde)
-    .concat([newPeriod])
-    .sort((a,b)=> a.vigenciaDesde.localeCompare(b.vigenciaDesde));
+  if(jornadaOnboarding && !Object.keys(state.entries).length){
+    // conta nova, sem registros: a escala escolhida substitui a padrão desde sempre
+    state.jornadaPeriods = [{ ...newPeriod, vigenciaDesde:'0000-01-01' }];
+  } else {
+    state.jornadaPeriods = state.jornadaPeriods
+      .filter(p => p.vigenciaDesde !== vigenciaDesde)
+      .concat([newPeriod])
+      .sort((a,b)=> a.vigenciaDesde.localeCompare(b.vigenciaDesde));
+  }
+  const wasOnboarding = jornadaOnboarding;
+  setJornadaOnboarding(false);
   await persist();
   renderAll();
   settingsOverlay.classList.remove('show');
+  if(wasOnboarding){
+    showStatus('analyzeStatus','ok','Tudo pronto! Sua escala foi salva. Agora é só bater o ponto.');
+    document.getElementById('analyzeStatus').scrollIntoView({ behavior:'smooth', block:'center' });
+  }
 });
 
 // ---------- backup automático diário (rolling 30 dias, na tabela `backups` do Supabase) ----------
@@ -3210,6 +3328,41 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   navigator.serviceWorker.register('/sw.js').catch(e=> console.warn('Service worker não registrado', e));
 }
 
+// ---------- tutorial de boas-vindas (primeiro acesso; reabre pelo menu) ----------
+const tourOverlay = document.getElementById('tourOverlay');
+const tourSteps = [...tourOverlay.querySelectorAll('.tour-step')];
+const tourDots = document.getElementById('tourDots');
+tourDots.innerHTML = tourSteps.map(()=> '<span></span>').join('');
+let tourStep = 0;
+function showTourStep(i){
+  tourStep = i;
+  tourSteps.forEach((el, k)=> el.classList.toggle('show', k === i));
+  [...tourDots.children].forEach((d, k)=> d.classList.toggle('on', k === i));
+  const last = i === tourSteps.length - 1;
+  document.getElementById('btnTourBack').hidden = i === 0;
+  document.getElementById('btnTourSkip').hidden = last;
+  document.getElementById('btnTourNext').textContent = i === 0 ? 'Começar' : last ? 'Configurar minha jornada' : 'Próximo';
+}
+function openTour(){
+  const name = currentUser && ((currentUser.user_metadata && currentUser.user_metadata.name) || '');
+  document.getElementById('tourName').textContent = name ? `, ${name.trim().split(/\s+/)[0]}` : '';
+  showTourStep(0);
+  tourOverlay.classList.add('show');
+}
+async function finishTour(){
+  tourOverlay.classList.remove('show');
+  if(!state.onboardingDone){ state.onboardingDone = true; await persist(); }
+}
+document.getElementById('btnTourBack').addEventListener('click', ()=> showTourStep(Math.max(0, tourStep - 1)));
+document.getElementById('btnTourSkip').addEventListener('click', finishTour);
+document.getElementById('btnTourNext').addEventListener('click', async ()=>{
+  if(tourStep < tourSteps.length - 1) return showTourStep(tourStep + 1);
+  await finishTour();
+  document.getElementById('btnSettings').click();
+  setJornadaOnboarding(true);
+});
+document.getElementById('btnTour').addEventListener('click', ()=>{ setUserMenu(false); openTour(); });
+
 // ---------- init (roda uma vez, depois do login) ----------
 let appStarted = false;
 async function startApp(){
@@ -3234,6 +3387,7 @@ async function startApp(){
   selectNextPendingType();
   renderAll();
   if(dataLoaded){ runAutoBackupIfNeeded(); relinkOrphanPhotos(); }
+  if(dataLoaded && !state.onboardingDone) setTimeout(openTour, 400);
   maybeSuggestInstall();
 }
 bootAuth();
