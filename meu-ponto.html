@@ -3110,8 +3110,11 @@ async function bootAuth(){
   }
   if(/error_description=/.test(location.hash)){
     const p = new URLSearchParams(location.hash.slice(1));
-    showLogin('login');
-    authMsg('loginMsg','error','Link inválido ou expirado: ' + (p.get('error_description') || '').replace(/\+/g,' '));
+    // link de confirmação/nova senha vencido ou já usado: oferece pedir outro
+    showLogin('forgot');
+    authMsg('forgotMsg','error', p.get('error_code') === 'otp_expired'
+      ? 'Esse link expirou ou já foi usado. Informe seu e-mail para receber um novo.'
+      : 'Link inválido: ' + (p.get('error_description') || '').replace(/\+/g,' '));
     history.replaceState(null, '', appUrl());
     return;
   }

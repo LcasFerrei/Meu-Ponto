@@ -654,6 +654,9 @@
 </footer>
 
 <script>
+// Links de confirmação / nova senha do Supabase que caírem aqui seguem para o app, com os tokens.
+if(/access_token=|error_description=|type=(signup|recovery)/.test(location.hash)) location.replace('/app' + location.hash);
+
 (function(){
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.getElementById('year').textContent = new Date().getFullYear();
