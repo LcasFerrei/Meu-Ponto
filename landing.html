@@ -7,6 +7,8 @@
 <title>Meu Ponto — Controle de jornada e banco de horas</title>
 <meta name="description" content="Registre o ponto com foto, acompanhe seu banco de horas com regras de tolerância e tenha tudo guardado na nuvem.">
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -655,6 +657,8 @@
 (function(){
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(()=>{});
 
   // nav com fundo ao rolar + barra de progresso
   const nav = document.getElementById('nav'), bar = document.getElementById('progress');

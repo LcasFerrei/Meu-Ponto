@@ -6,6 +6,12 @@
 <meta name="theme-color" content="#0B3D91">
 <title>Meu Ponto — Livro de Horas</title>
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Meu Ponto">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -564,6 +570,29 @@
     .auth-mobile-brand svg{width:40px;height:40px;border-radius:11px;}
   }
 
+  /* ---------- instalar como app ---------- */
+  .install-modal{max-width:420px;}
+  .install-hero{display:flex;gap:14px;align-items:center;margin:2px 0 18px;}
+  .install-hero img{width:58px;height:58px;border-radius:15px;box-shadow:0 10px 22px -10px rgba(11,61,145,.7);flex-shrink:0;}
+  .install-hero h3{margin:0 0 3px;}
+  .install-hero p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45;}
+  .install-perks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px;}
+  .perk{background:var(--surface-2);border-radius:12px;padding:11px 6px;text-align:center;font-size:12px;color:var(--muted);font-weight:500;line-height:1.3;}
+  .perk .ic{display:block;margin:0 auto 6px;color:var(--brand);}
+  .install-view{display:none;}
+  .install-view.show{display:block;animation:pop .18s ease-out;}
+  .install-steps{list-style:none;counter-reset:st;padding:0;margin:0;display:grid;gap:9px;}
+  .install-steps li{display:flex;gap:12px;align-items:center;padding:11px 12px;border:1px solid var(--border);border-radius:12px;font-size:14px;line-height:1.4;}
+  .install-steps li::before{counter-increment:st;content:counter(st);width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .key-ic{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:var(--brand-50);color:var(--brand);vertical-align:middle;margin:0 2px;}
+  .key-ic .ic{width:16px;height:16px;}
+  .install-note{font-size:12.5px;color:var(--subtle);margin:12px 0 0;}
+  .install-done{text-align:center;padding:6px 0 4px;}
+  .install-done .big-ok{width:60px;height:60px;border-radius:50%;background:var(--pos-bg);color:var(--pos);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;}
+  .install-done .big-ok .ic{width:30px;height:30px;}
+  #btnInstall{color:var(--brand);}
+  #btnInstall:hover{background:var(--brand-50);border-color:var(--brand-100);}
+
   @media (hover:none){
     .btn, .punch-type-btn, .seg button, .missing-chip, .preset-btn, .nav-btn{min-height:42px;}
   }
@@ -626,6 +655,11 @@
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
     <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/></symbol>
     <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></symbol>
+    <symbol id="i-plus-square" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></symbol>
+    <symbol id="i-more-v" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></symbol>
+    <symbol id="i-monitor-down" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M12 7v6M9.5 10.5 12 13l2.5-2.5"/></symbol>
   </defs>
 </svg>
 
@@ -768,6 +802,7 @@
           <button class="menu-item" id="btnExportBackup" role="menuitem"><svg class="ic"><use href="#i-database"/></svg><span>Backup (JSON)<small>Cópia completa dos dados</small></span></button>
         </div>
       </div>
+      <button class="nav-btn" id="btnInstall" title="Instalar como app" hidden><svg class="ic"><use href="#i-phone"/></svg><span class="lbl">Instalar app</span></button>
       <span class="nav-sep"></span>
       <button class="nav-btn icon-only" id="btnTheme" title="Alternar tema claro/escuro" aria-label="Alternar tema"><svg class="ic theme-dark-ic"><use href="#i-moon"/></svg><svg class="ic theme-light-ic"><use href="#i-sun"/></svg></button>
       <div class="menu-wrap" id="userMenuWrap" hidden>
@@ -981,6 +1016,60 @@
     <p id="confirmMessage" style="font-size:14px;color:var(--text);margin:0 0 18px;line-height:1.5;"></p>
     <button class="btn btn-primary" id="btnConfirmYes">Confirmar</button>
     <button class="btn btn-ghost" id="btnConfirmNo">Cancelar</button>
+  </div>
+</div>
+
+<!-- Instalar como app -->
+<div class="overlay" id="installOverlay" data-cancel="btnInstallClose">
+  <div class="modal install-modal" role="dialog" aria-labelledby="installTitle">
+    <button class="nav-btn icon-only modal-close" data-close aria-label="Fechar" style="position:absolute;top:14px;right:14px;"><svg class="ic"><use href="#i-x"/></svg></button>
+    <div class="install-hero">
+      <img src="/icons/icon-192.png" alt="" onerror="this.src='icons/icon-192.png'">
+      <div><h3 id="installTitle">Instale o Meu Ponto</h3><p>Abra direto da tela inicial, em tela cheia, igual a um aplicativo.</p></div>
+    </div>
+    <div class="install-perks">
+      <div class="perk"><svg class="ic"><use href="#i-zap"/></svg>Abre com um toque</div>
+      <div class="perk"><svg class="ic"><use href="#i-phone"/></svg>Tela cheia, sem barra</div>
+      <div class="perk"><svg class="ic"><use href="#i-camera"/></svg>Bater ponto mais rápido</div>
+    </div>
+
+    <div class="install-view" data-iv="native">
+      <button class="btn btn-primary" id="btnInstallNow" style="margin-top:0"><svg class="ic"><use href="#i-download"/></svg>Instalar agora</button>
+      <p class="install-note">O navegador vai pedir sua confirmação. Leva um segundo.</p>
+    </div>
+
+    <div class="install-view" data-iv="ios">
+      <ol class="install-steps">
+        <li><span>Toque em <span class="key-ic"><svg class="ic"><use href="#i-share"/></svg></span> <b>Compartilhar</b> (na barra do navegador)</span></li>
+        <li><span>Role e toque em <span class="key-ic"><svg class="ic"><use href="#i-plus-square"/></svg></span> <b>Adicionar à Tela de Início</b></span></li>
+        <li><span>Toque em <b>Adicionar</b>, no canto superior direito</span></li>
+      </ol>
+      <p class="install-note">Funciona no Safari e no Chrome do iPhone/iPad.</p>
+    </div>
+
+    <div class="install-view" data-iv="android">
+      <ol class="install-steps">
+        <li><span>Toque no menu <span class="key-ic"><svg class="ic"><use href="#i-more-v"/></svg></span> do navegador</span></li>
+        <li><span>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b></span></li>
+        <li><span>Confirme em <b>Instalar</b></span></li>
+      </ol>
+    </div>
+
+    <div class="install-view" data-iv="desktop">
+      <ol class="install-steps">
+        <li><span>Clique no ícone <span class="key-ic"><svg class="ic"><use href="#i-monitor-down"/></svg></span> no fim da barra de endereço</span></li>
+        <li><span>Ou abra o menu <span class="key-ic"><svg class="ic"><use href="#i-more-v"/></svg></span> → <b>Instalar Meu Ponto</b></span></li>
+      </ol>
+      <p class="install-note">Disponível no Chrome e no Edge.</p>
+    </div>
+
+    <div class="install-view install-done" data-iv="done">
+      <div class="big-ok"><svg class="ic"><use href="#i-check"/></svg></div>
+      <h3>Pronto, app instalado!</h3>
+      <p class="modal-hint" style="margin:0">Procure o ícone do <b>Meu Ponto</b> na sua tela inicial.</p>
+    </div>
+
+    <button class="btn btn-ghost" id="btnInstallClose">Agora não</button>
   </div>
 </div>
 
@@ -2968,6 +3057,56 @@ async function bootAuth(){
   } else showLogin(location.hash === '#cadastro' ? 'signup' : 'login');
 }
 
+// ---------- instalar como app (PWA) ----------
+const installOverlay = document.getElementById('installOverlay');
+const installBtn = document.getElementById('btnInstall');
+const ua = navigator.userAgent;
+const isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /android/i.test(ua);
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let deferredInstall = null;
+function updateInstallBtn(){
+  // no celular sempre oferece (com passo a passo); no computador só quando o navegador permite instalar
+  installBtn.hidden = isStandalone() || !(isIOS || isAndroid || deferredInstall);
+}
+function showInstallView(v){
+  installOverlay.querySelectorAll('.install-view').forEach(el=> el.classList.toggle('show', el.dataset.iv === v));
+  document.getElementById('btnInstallClose').textContent = v === 'done' ? 'Fechar' : 'Agora não';
+}
+function openInstall(){
+  showInstallView(deferredInstall ? 'native' : isIOS ? 'ios' : isAndroid ? 'android' : 'desktop');
+  installOverlay.classList.add('show');
+}
+window.addEventListener('beforeinstallprompt', (ev)=>{ ev.preventDefault(); deferredInstall = ev; updateInstallBtn(); });
+window.addEventListener('appinstalled', ()=>{
+  deferredInstall = null; updateInstallBtn();
+  showInstallView('done'); installOverlay.classList.add('show');
+});
+installBtn.addEventListener('click', openInstall);
+document.getElementById('btnInstallNow').addEventListener('click', async ()=>{
+  if(!deferredInstall) return openInstall();
+  deferredInstall.prompt();
+  const { outcome } = await deferredInstall.userChoice;
+  deferredInstall = null; updateInstallBtn();
+  if(outcome === 'accepted') showInstallView('done');
+  else installOverlay.classList.remove('show');
+});
+document.getElementById('btnInstallClose').addEventListener('click', ()=>{
+  installOverlay.classList.remove('show');
+  localStorage.setItem('meuPonto_installDismissed', String(Date.now()));
+});
+// sugere uma vez no celular (e de novo só depois de 7 dias se a pessoa disser "agora não")
+function maybeSuggestInstall(){
+  if(isStandalone() || !(isIOS || isAndroid)) return;
+  const last = +localStorage.getItem('meuPonto_installDismissed') || 0;
+  if(Date.now() - last < 7 * 864e5) return;
+  setTimeout(()=>{ if(!document.querySelector('.overlay.show')) openInstall(); }, 4000);
+}
+updateInstallBtn();
+if('serviceWorker' in navigator && location.protocol === 'https:'){
+  navigator.serviceWorker.register('/sw.js').catch(e=> console.warn('Service worker não registrado', e));
+}
+
 // ---------- init (roda uma vez, depois do login) ----------
 let appStarted = false;
 async function startApp(){
@@ -2992,6 +3131,7 @@ async function startApp(){
   selectNextPendingType();
   renderAll();
   if(dataLoaded){ runAutoBackupIfNeeded(); relinkOrphanPhotos(); }
+  maybeSuggestInstall();
 }
 bootAuth();
 </script>
