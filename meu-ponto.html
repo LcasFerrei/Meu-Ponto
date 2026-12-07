@@ -716,7 +716,28 @@ async function loadData(){
   }catch(e){}
   return { jornadaPeriods: [{ vigenciaDesde:'0000-01-01', almocoMin:60, horarios:null, metaPorDia: {...DEFAULT_META_POR_DIA} }], entries: {}, bancoInicio: DEFAULT_BANCO_INICIO };
 }
+// Fotos excluídas nesta sessão: não devem voltar no merge do persist().
+const deletedFotoKeys = new Set();
+// O estado é gravado inteiro; se outra aba/aparelho salvou uma foto depois que esta cópia carregou,
+// gravar por cima apagaria a referência. Antes de salvar, traz as fotos que só existem no banco.
+async function mergeRemoteFotos(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(!res || !res.value) return;
+    const remoteEntries = JSON.parse(res.value).entries || {};
+    for(const [d, remote] of Object.entries(remoteEntries)){
+      const local = state.entries[d];
+      if(!local || !remote || !remote.fotos) continue;
+      for(const [t, meta] of Object.entries(remote.fotos)){
+        if(!meta || deletedFotoKeys.has(`${d}:${t}`)) continue;
+        if(!local.fotos) local.fotos = {};
+        if(!local.fotos[t]) local.fotos[t] = meta;
+      }
+    }
+  }catch(e){ console.error('Falha ao mesclar fotos do banco', e); }
+}
 async function persist(){
+  await mergeRemoteFotos();
   try{ await window.storage.set(STORAGE_KEY, JSON.stringify(state), false); }
   catch(e){ console.error(e); showStatus('analyzeStatus','error','Não foi possível salvar. Tente novamente.'); }
 }
@@ -893,8 +914,10 @@ document.getElementById('btnRegister').addEventListener('click', async ()=>{
   if(!time){ showStatus('analyzeStatus','error','Informe um horário (ou use "Usar agora").'); return; }
   if(!state.entries[dateStr]) state.entries[dateStr] = {entrada:null,saidaAlmoco:null,voltaAlmoco:null,saida:null,obs:null,tipo:null,attachMeta:null,fotos:{}};
   state.entries[dateStr][selectedType] = time;
+  let photoFailed = false;
   if(pendingImage){
     if(!state.entries[dateStr].fotos) state.entries[dateStr].fotos = {};
+    deletedFotoKeys.delete(`${dateStr}:${selectedType}`);
     const path = `punch/${dateStr}-${selectedType}.jpg`;
     try{
       if(supabaseClient){
@@ -906,11 +929,17 @@ document.getElementById('btnRegister').addEventListener('click', async ()=>{
       }
     }catch(e){
       console.error('Erro ao salvar foto da batida', e);
+      photoFailed = true;
     }
   }
   await persist();
   renderAll();
   const warnings = validateEntry(state.entries[dateStr]);
+  if(photoFailed){
+    showStatus('analyzeStatus','error', `${TYPE_LABELS[selectedType]} registrada às ${time}, mas a FOTO NÃO FOI SALVA (falha de conexão?). Anexe a foto de novo e registre outra vez.`);
+    renderPunchClock();
+    return; // mantém a foto selecionada pra tentar de novo
+  }
   if(warnings.length){
     showStatus('analyzeStatus','error', `${TYPE_LABELS[selectedType]} registrada, mas: ${warnings[0]}`);
   } else {
@@ -1415,6 +1444,7 @@ async function renderFotosContent(){
         else await window.storage.delete(`punch_photo:${d}:${t}`, false);
       }catch(e){}
       if(state.entries[d] && state.entries[d].fotos) delete state.entries[d].fotos[t];
+      deletedFotoKeys.add(`${d}:${t}`);
       await persist();
       renderAll();
       renderFotosContent();
@@ -1940,6 +1970,28 @@ async function runAutoBackupIfNeeded(){
   }
 }
 
+// Religa fotos que estão no Storage (punch/AAAA-MM-DD-tipo.jpg) mas sumiram do registro do dia.
+async function relinkOrphanPhotos(){
+  if(!supabaseClient) return;
+  try{
+    const { data, error } = await supabaseClient.storage.from(PHOTOS_BUCKET).list('punch', { limit: 1000, sortBy: { column: 'name', order: 'desc' } });
+    if(error) throw error;
+    let changed = false;
+    for(const file of (data || [])){
+      const m = /^(\d{4}-\d{2}-\d{2})-(entrada|saidaAlmoco|voltaAlmoco|saida)\.jpg$/.exec(file.name);
+      if(!m) continue;
+      const [, d, t] = m;
+      const entry = state.entries[d];
+      if(!entry || !entry[t]) continue; // só religa se o dia e a batida existem
+      if(!entry.fotos) entry.fotos = {};
+      if(entry.fotos[t]) continue;
+      entry.fotos[t] = { mimeType: 'image/jpeg', storage: true, path: `punch/${file.name}` };
+      changed = true;
+    }
+    if(changed){ await persist(); renderAll(); }
+  }catch(e){ console.error('Falha ao religar fotos', e); }
+}
+
 // ---------- init ----------
 (async function init(){
   document.getElementById('punchDate').value = todayStr();
@@ -1956,6 +2008,7 @@ async function runAutoBackupIfNeeded(){
   });
   renderAll();
   runAutoBackupIfNeeded();
+  relinkOrphanPhotos();
 })();
 </script>
 </body>
