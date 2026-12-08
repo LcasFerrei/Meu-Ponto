@@ -3627,6 +3627,19 @@ function renderSubscription(){
   }
 }
 
+// Logo depois do pagamento, o Mercado Pago pode levar alguns segundos para marcar a
+// assinatura como ativa: consulta de novo, em silêncio, até ela aparecer (até ~30 s).
+async function waitForActivation(){
+  for(let i = 0; i < 6; i++){
+    const acc = subData && subData.acesso;
+    if(acc && (acc.assinante || acc.vitalicio)) return;
+    await new Promise(r=> setTimeout(r, 5000));
+    try{ subData = await subApi('GET'); }catch(e){ continue; }
+    if(accountOverlay.classList.contains('show')) renderSubscription();
+    applyAccess();
+  }
+}
+
 // ---------- teste grátis e bloqueio ----------
 // O banco é quem decide (função meu_acesso): sem acesso, ele já recusa gravações.
 // Aqui só mostramos o aviso do teste e a tela de bloqueio. Se o servidor não responder, não bloqueia.
@@ -3817,11 +3830,12 @@ async function startApp(){
   renderAll();
   await checkAccess();
   const blocked = !!(subData && subData.acesso && !subData.acesso.tem);
-  const backFromMP = location.hash === '#assinatura'; // volta do Mercado Pago
+  // volta do Mercado Pago: ele acrescenta "?preapproval_id=..." depois do #assinatura
+  const backFromMP = location.hash.startsWith('#assinatura');
   if(backFromMP) history.replaceState(null, '', appUrl());
   if(blocked) return;
   if(dataLoaded){ runAutoBackupIfNeeded(); relinkOrphanPhotos(); }
-  if(backFromMP && currentUser){ openAccount('plano'); return; }
+  if(backFromMP && currentUser){ openAccount('plano'); waitForActivation(); return; }
   if(dataLoaded && !state.onboardingDone) setTimeout(openTour, 400);
   maybeSuggestInstall();
 }
