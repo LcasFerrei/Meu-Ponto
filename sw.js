@@ -1,7 +1,7 @@
 // Meu Ponto — service worker mínimo para o app poder ser instalado.
 // Rede primeiro: sempre carrega a versão mais nova; o cache só entra se estiver offline.
-const CACHE = 'meu-ponto-v2';
-const SHELL = ['/app', '/icons/icon-192.png?v=2', '/icons/icon-512.png?v=2'];
+const CACHE = 'meu-ponto-v3';
+const SHELL = ['/app', '/icons/icon-192.png?v=3', '/icons/icon-512.png?v=3'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
