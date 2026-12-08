@@ -7,7 +7,7 @@
 <title>Meu Ponto — Livro de Horas</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -627,6 +627,59 @@
   #btnInstall{color:var(--brand);}
   #btnInstall:hover{background:var(--brand-50);border-color:var(--brand-100);}
 
+  /* ---------- minha conta ---------- */
+  .acct-modal{max-width:500px;}
+  .acct-tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:12px;margin:6px 0 4px;}
+  .acct-tab{flex:1;height:38px;border:none;background:none;border-radius:9px;font:inherit;font-weight:600;font-size:13.5px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:background .15s,color .15s;}
+  .acct-tab .ic{width:16px;height:16px;}
+  .acct-tab:hover{color:var(--text);}
+  .acct-tab.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(8,15,30,.12);}
+  .acct-pane{display:none;}
+  .acct-pane.show{display:block;animation:pop .16s ease-out;}
+  .acct-pane .auth-submit{margin-top:18px;}
+  .acct-note{font-size:12.5px;color:var(--muted);margin:6px 0 0;line-height:1.45;}
+  .acct-sep{border:none;border-top:1px solid var(--border);margin:22px 0 16px;}
+  .acct-row{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .acct-row b{display:block;font-size:14px;}
+  .acct-row small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;}
+  .acct-row .btn{width:auto;margin:0;flex-shrink:0;}
+  .btn-danger-soft{background:var(--surface);border-color:var(--border-strong);color:var(--neg);}
+  .btn-danger-soft:hover{background:var(--neg-bg);border-color:var(--neg);}
+  .btn-danger{background:var(--neg);color:#fff;}
+  .btn-danger:hover{filter:brightness(1.08);}
+  .sub-loading{padding:34px 0;text-align:center;color:var(--muted);font-size:13.5px;}
+  .sub-card{border:1px solid var(--border);border-radius:16px;padding:18px;margin-top:14px;}
+  .sub-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .sub-top b{font-size:15.5px;display:block;}
+  .sub-top small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;}
+  .sub-badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap;}
+  .sub-badge.ok{background:var(--pos-bg);color:var(--pos);}
+  .sub-badge.warn{background:var(--warn-bg);color:var(--warn);}
+  .sub-badge.bad{background:var(--neg-bg);color:var(--neg);}
+  .sub-badge.off{background:var(--surface-2);color:var(--muted);}
+  .sub-price{font-size:30px;font-weight:800;letter-spacing:-.03em;margin:14px 0 4px;}
+  .sub-price span{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:2px;}
+  .sub-perks{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:7px;font-size:13.5px;}
+  .sub-perks li{display:flex;gap:9px;align-items:center;}
+  .sub-perks .ic{color:var(--pos);width:16px;height:16px;}
+  .sub-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0;}
+  .sub-meta div{background:var(--surface-2);border-radius:10px;padding:10px 12px;}
+  .sub-meta dt{font-size:12px;color:var(--muted);}
+  .sub-meta dd{margin:2px 0 0;font-weight:700;font-size:14px;}
+  .sub-fine{font-size:12px;color:var(--subtle);margin:10px 0 0;line-height:1.45;text-align:center;}
+  .sub-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+  .sub-actions .btn{width:auto;flex:1;margin:0;white-space:nowrap;}
+  .sub-confirm{margin-top:14px;padding:14px;border-radius:12px;background:var(--neg-bg);}
+  .sub-confirm b{color:var(--neg);}
+  .sub-confirm p{font-size:13px;margin:6px 0 0;color:var(--text);line-height:1.45;}
+  .sub-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--brand);text-decoration:none;margin-top:14px;}
+  .sub-link .ic{width:15px;height:15px;}
+  .sub-pay h4{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 4px;}
+  .pay-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--border);font-size:13.5px;}
+  .pay-row:first-of-type{border-top:none;}
+  .pay-row .amt{font-weight:700;margin-left:auto;}
+  .pay-empty{font-size:13px;color:var(--muted);padding:8px 0;}
+
   /* ---------- tutorial de boas-vindas ---------- */
   .tour-modal{max-width:460px;}
   .tour-step{display:none;}
@@ -712,6 +765,7 @@
     <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.9 4.2A9.9 9.9 0 0 1 12 4c6.4 0 10 8 10 8a17.6 17.6 0 0 1-2.2 3.2M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M2 2l20 20M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
     <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
     <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
     <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/></symbol>
     <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
@@ -870,6 +924,7 @@
         <button class="nav-btn user-btn" id="btnUser" aria-haspopup="true" aria-expanded="false" title="Sua conta"><span class="avatar" id="userAvatar">?</span></button>
         <div class="menu" id="userMenu" role="menu">
           <div class="user-menu-head"><span class="avatar" id="userAvatar2">?</span><div><b id="userName">—</b><small id="userEmail">—</small></div></div>
+          <button class="menu-item" id="btnAccount" role="menuitem"><svg class="ic"><use href="#i-user"/></svg><span>Minha conta</span></button>
           <button class="menu-item" id="btnTour" role="menuitem"><svg class="ic"><use href="#i-sparkles"/></svg><span>Ver tutorial</span></button>
           <button class="menu-item danger" id="btnLogout" role="menuitem"><svg class="ic"><use href="#i-logout"/></svg><span>Sair da conta</span></button>
         </div>
@@ -895,6 +950,8 @@
     <button class="drawer-item" data-proxy="btnExportCsv"><span class="di"><svg class="ic"><use href="#i-sheet"/></svg></span><span>Planilha (CSV)<small>Excel / Google Sheets</small></span></button>
     <button class="drawer-item" data-proxy="btnPrint"><span class="di"><svg class="ic"><use href="#i-printer"/></svg></span><span>Imprimir / PDF<small>Relatório dos registros</small></span></button>
     <button class="drawer-item" data-proxy="btnExportBackup"><span class="di"><svg class="ic"><use href="#i-database"/></svg></span><span>Backup (JSON)<small>Cópia completa dos dados</small></span></button>
+    <div class="drawer-label">Conta</div>
+    <button class="drawer-item" data-proxy="btnAccount"><span class="di"><svg class="ic"><use href="#i-user"/></svg></span><span>Minha conta<small>Perfil, senha e assinatura</small></span></button>
     <div class="drawer-label">App</div>
     <button class="drawer-item accent" data-proxy="btnInstall" id="drawerInstall" hidden><span class="di"><svg class="ic"><use href="#i-phone"/></svg></span><span>Instalar app<small>Na tela inicial do celular</small></span></button>
     <button class="drawer-item" data-proxy="btnTour"><span class="di"><svg class="ic"><use href="#i-sparkles"/></svg></span><span>Ver tutorial<small>Como o app funciona</small></span></button>
@@ -1160,6 +1217,58 @@
     </div>
 
     <button class="btn btn-ghost" id="btnInstallClose">Agora não</button>
+  </div>
+</div>
+
+<!-- Minha conta -->
+<div class="overlay" id="accountOverlay" data-cancel="btnAccountClose">
+  <div class="modal acct-modal" role="dialog" aria-labelledby="accountTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="accountTitle">Minha conta</h3>
+        <p class="modal-hint">Seus dados de acesso e a sua assinatura.</p>
+      </div>
+      <button type="button" class="icon-btn modal-close" data-close aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="acct-tabs" role="tablist">
+      <button type="button" class="acct-tab" data-tab="perfil" role="tab"><svg class="ic"><use href="#i-user"/></svg>Perfil</button>
+      <button type="button" class="acct-tab" data-tab="seguranca" role="tab"><svg class="ic"><use href="#i-lock"/></svg>Senha</button>
+      <button type="button" class="acct-tab" data-tab="plano" role="tab"><svg class="ic"><use href="#i-card"/></svg>Assinatura</button>
+    </div>
+
+    <form class="acct-pane" data-pane="perfil" id="acctProfileForm" novalidate>
+      <label for="acctName">Nome</label>
+      <div class="auth-field"><svg class="ic"><use href="#i-user"/></svg><input type="text" id="acctName" autocomplete="name" placeholder="Como quer ser chamado" maxlength="60"></div>
+      <label for="acctEmail">E-mail</label>
+      <div class="auth-field"><svg class="ic"><use href="#i-mail"/></svg><input type="email" id="acctEmail" autocomplete="email" placeholder="voce@email.com"></div>
+      <p class="acct-note" id="acctEmailNote">Ao trocar o e-mail, enviamos um link de confirmação. Até você abrir esse link, o login continua com o e-mail atual.</p>
+      <div class="status-line" id="acctProfileMsg"></div>
+      <button type="submit" class="btn btn-primary auth-submit"><span class="spin"></span><svg class="ic"><use href="#i-check"/></svg><span>Salvar alterações</span></button>
+    </form>
+
+    <form class="acct-pane" data-pane="seguranca" id="acctPasswordForm" novalidate>
+      <input type="email" id="acctPwUser" autocomplete="username" hidden>
+      <label for="acctPwCurrent">Senha atual</label>
+      <div class="auth-field"><svg class="ic"><use href="#i-lock"/></svg><input type="password" id="acctPwCurrent" class="has-toggle" autocomplete="current-password" placeholder="Sua senha de hoje">
+        <button type="button" class="pw-toggle" aria-label="Mostrar senha"><svg class="ic ic-on"><use href="#i-eye"/></svg><svg class="ic ic-off"><use href="#i-eye-off"/></svg></button></div>
+      <label for="acctPw">Nova senha</label>
+      <div class="auth-field"><svg class="ic"><use href="#i-key"/></svg><input type="password" id="acctPw" class="has-toggle" autocomplete="new-password" placeholder="Mínimo de 8 caracteres">
+        <button type="button" class="pw-toggle" aria-label="Mostrar senha"><svg class="ic ic-on"><use href="#i-eye"/></svg><svg class="ic ic-off"><use href="#i-eye-off"/></svg></button></div>
+      <div class="pw-meter" id="acctMeter" data-lv="0"><span></span><span></span><span></span><span></span></div>
+      <label for="acctPw2">Confirme a nova senha</label>
+      <div class="auth-field"><svg class="ic"><use href="#i-key"/></svg><input type="password" id="acctPw2" autocomplete="new-password" placeholder="Repita a nova senha"></div>
+      <div class="status-line" id="acctPasswordMsg"></div>
+      <button type="submit" class="btn btn-primary auth-submit"><span class="spin"></span><svg class="ic"><use href="#i-check"/></svg><span>Alterar senha</span></button>
+      <hr class="acct-sep">
+      <div class="acct-row">
+        <div><b>Sair de todos os aparelhos</b><small>Encerra a sessão no celular, no computador e em qualquer outro lugar.</small></div>
+        <button type="button" class="btn btn-danger-soft btn-small" id="btnLogoutAll">Sair de todos</button>
+      </div>
+    </form>
+
+    <div class="acct-pane" data-pane="plano" id="subBox"></div>
+
+    <button class="btn btn-ghost" id="btnAccountClose">Fechar</button>
   </div>
 </div>
 
@@ -3242,6 +3351,217 @@ async function bootAuth(){
   } else showLogin(location.hash === '#cadastro' ? 'signup' : 'login');
 }
 
+// ---------- minha conta ----------
+const accountOverlay = document.getElementById('accountOverlay');
+function acctMsg(id, kind, text){ const el = document.getElementById(id); el.className = `status-line show ${kind}`; el.textContent = text; }
+function showAccountTab(tab){
+  accountOverlay.querySelectorAll('.acct-tab').forEach(b=>{ const on = b.dataset.tab === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+  accountOverlay.querySelectorAll('.acct-pane').forEach(p=> p.classList.toggle('show', p.dataset.pane === tab));
+  if(tab === 'plano') loadSubscription();
+}
+function fillAccountEmailNote(){
+  const pending = currentUser && currentUser.new_email;
+  document.getElementById('acctEmailNote').innerHTML = pending
+    ? `Aguardando confirmação de <b>${escHtml(pending)}</b>. Abra o link que enviamos; até lá, o login continua com o e-mail atual.`
+    : 'Ao trocar o e-mail, enviamos um link de confirmação. Até você abrir esse link, o login continua com o e-mail atual.';
+}
+function openAccount(tab = 'perfil'){
+  setUserMenu(false);
+  const u = currentUser || {};
+  document.getElementById('acctName').value = (u.user_metadata && u.user_metadata.name) || '';
+  document.getElementById('acctEmail').value = u.email || '';
+  document.getElementById('acctPwUser').value = u.email || '';
+  ['acctPwCurrent','acctPw','acctPw2'].forEach(id=> document.getElementById(id).value = '');
+  document.getElementById('acctMeter').dataset.lv = 0;
+  accountOverlay.querySelectorAll('.status-line').forEach(el=> el.className = 'status-line');
+  fillAccountEmailNote();
+  showAccountTab(tab);
+  accountOverlay.classList.add('show');
+}
+document.getElementById('btnAccount').addEventListener('click', ()=> openAccount());
+document.getElementById('btnAccountClose').addEventListener('click', ()=> accountOverlay.classList.remove('show'));
+accountOverlay.querySelectorAll('.acct-tab').forEach(b=> b.addEventListener('click', ()=> showAccountTab(b.dataset.tab)));
+accountOverlay.querySelectorAll('.pw-toggle').forEach(b=> b.addEventListener('click', ()=>{
+  const input = b.parentElement.querySelector('input');
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  b.classList.toggle('on', show);
+  b.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
+}));
+document.getElementById('acctPw').addEventListener('input', ev=> document.getElementById('acctMeter').dataset.lv = passwordLevel(ev.target.value));
+
+// Perfil: nome e e-mail
+document.getElementById('acctProfileForm').addEventListener('submit', async (ev)=>{
+  ev.preventDefault();
+  const form = ev.currentTarget;
+  const name = document.getElementById('acctName').value.trim();
+  const email = document.getElementById('acctEmail').value.trim().toLowerCase();
+  if(!name) return acctMsg('acctProfileMsg','error','Informe seu nome.');
+  if(!validEmail(email)) return acctMsg('acctProfileMsg','error','Digite um e-mail válido.');
+  const changes = {};
+  if(name !== ((currentUser.user_metadata && currentUser.user_metadata.name) || '')) changes.data = { name };
+  const emailChanged = email !== currentUser.email;
+  if(emailChanged) changes.email = email;
+  if(!Object.keys(changes).length) return acctMsg('acctProfileMsg','info','Nada mudou para salvar.');
+  setBusy(form, true);
+  const { data, error } = await supabaseClient.auth.updateUser(changes, { emailRedirectTo: appUrl() });
+  setBusy(form, false);
+  if(error) return acctMsg('acctProfileMsg','error', authErrorText(error));
+  currentUser = data.user;
+  fillUserMenu(data.user);
+  fillAccountEmailNote();
+  document.getElementById('acctEmail').value = data.user.email;
+  acctMsg('acctProfileMsg','ok', emailChanged
+    ? `Enviamos um link de confirmação para ${email}. O e-mail da conta muda assim que você abrir esse link.`
+    : 'Pronto, seu nome foi atualizado.');
+});
+
+// Senha: confere a atual antes de trocar
+document.getElementById('acctPasswordForm').addEventListener('submit', async (ev)=>{
+  ev.preventDefault();
+  const form = ev.currentTarget;
+  const cur = document.getElementById('acctPwCurrent').value;
+  const p1 = document.getElementById('acctPw').value;
+  const p2 = document.getElementById('acctPw2').value;
+  if(!cur) return acctMsg('acctPasswordMsg','error','Digite a sua senha atual.');
+  if(p1.length < 8) return acctMsg('acctPasswordMsg','error','A nova senha precisa ter pelo menos 8 caracteres.');
+  if(p1 !== p2) return acctMsg('acctPasswordMsg','error','As duas senhas novas não são iguais.');
+  if(p1 === cur) return acctMsg('acctPasswordMsg','error','A nova senha precisa ser diferente da atual.');
+  setBusy(form, true);
+  const check = await supabaseClient.auth.signInWithPassword({ email: currentUser.email, password: cur });
+  if(check.error){
+    setBusy(form, false);
+    return acctMsg('acctPasswordMsg','error', /invalid login credentials/i.test(check.error.message) ? 'A senha atual está incorreta.' : authErrorText(check.error));
+  }
+  const { error } = await supabaseClient.auth.updateUser({ password: p1 });
+  setBusy(form, false);
+  if(error) return acctMsg('acctPasswordMsg','error', authErrorText(error));
+  ['acctPwCurrent','acctPw','acctPw2'].forEach(id=> document.getElementById(id).value = '');
+  document.getElementById('acctMeter').dataset.lv = 0;
+  acctMsg('acctPasswordMsg','ok','Senha alterada. Use a nova senha no próximo login.');
+  if(window.PasswordCredential && localStorage.getItem(REMEMBER_KEY) !== '0'){
+    try{ navigator.credentials.store(new PasswordCredential({ id: currentUser.email, password: p1 })); }catch(e){}
+  }
+});
+document.getElementById('btnLogoutAll').addEventListener('click', async ()=>{
+  if(!confirm('Sair da sua conta em todos os aparelhos? Você vai precisar entrar de novo em cada um.')) return;
+  await supabaseClient.auth.signOut({ scope: 'global' });
+  location.reload();
+});
+
+// Assinatura (Mercado Pago, via /api/assinatura)
+let subData = null;
+const money = (v)=> 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+const subDate = (s)=> s ? new Date(s).toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'numeric' }).replace('.', '') : '—';
+const SUB_STATUS = { authorized:['Ativa','ok'], pending:['Aguardando pagamento','warn'], paused:['Pausada','warn'], cancelled:['Cancelada','off'] };
+const PAY_STATUS = { approved:['Pago','ok'], authorized:['Pago','ok'], processed:['Pago','ok'], rejected:['Recusado','bad'], cancelled:['Cancelado','off'], refunded:['Estornado','off'], pending:['Pendente','warn'], in_process:['Em análise','warn'], recycling:['Nova tentativa','warn'], scheduled:['Agendado','off'] };
+const badge = ([label, kind])=> `<span class="sub-badge ${kind}">${escHtml(label)}</span>`;
+async function subApi(method, body){
+  const { data } = await supabaseClient.auth.getSession();
+  const token = data && data.session && data.session.access_token;
+  let r;
+  try{
+    r = await fetch('/api/assinatura', { method, headers: { 'Content-Type':'application/json', Authorization: 'Bearer ' + token }, body: body ? JSON.stringify(body) : undefined });
+  }catch(e){ throw new Error('Sem conexão com o servidor. Verifique sua internet.'); }
+  const j = await r.json().catch(()=> ({}));
+  if(!r.ok) throw new Error(j.error || `O servidor respondeu ${r.status}.`);
+  return j;
+}
+async function loadSubscription(){
+  const box = document.getElementById('subBox');
+  box.innerHTML = '<div class="sub-loading">Carregando sua assinatura…</div>';
+  try{ subData = await subApi('GET'); renderSubscription(); }
+  catch(e){
+    box.innerHTML = `<div class="status-line show error">Não foi possível carregar a assinatura. ${escHtml(e.message)}</div><button type="button" class="btn btn-ghost" id="subRetry">Tentar de novo</button>`;
+    document.getElementById('subRetry').addEventListener('click', loadSubscription);
+  }
+}
+function renderSubscription(){
+  const box = document.getElementById('subBox');
+  const { configured, price, subscription: s, payments = [] } = subData;
+  const active = s && s.status !== 'cancelled';
+  let html = configured ? '' : '<div class="status-line show info">Os pagamentos ainda não foram ativados. Em breve você poderá assinar por aqui.</div>';
+  if(!active){
+    html += `<div class="sub-card">
+      <div class="sub-top"><div><b>Meu Ponto mensal</b><small>Tudo incluído, cancele quando quiser</small></div>${s ? badge(SUB_STATUS.cancelled) : ''}</div>
+      <div class="sub-price">${money(price)}<span>/mês</span></div>
+      <ul class="sub-perks">
+        <li><svg class="ic"><use href="#i-check"/></svg>Batidas, banco de horas e relatórios</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Leitura do comprovante por foto</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Seus dados salvos na nuvem, em qualquer aparelho</li>
+      </ul>
+      ${s ? `<p class="acct-note">Sua assinatura anterior foi cancelada em ${subDate(s.last_modified)}.</p>` : ''}
+      <button type="button" class="btn btn-primary auth-submit" id="subCheckout" ${configured ? '' : 'disabled'}><span class="spin"></span><svg class="ic"><use href="#i-card"/></svg><span>${s ? 'Assinar de novo' : 'Assinar'} com Mercado Pago</span></button>
+      <p class="sub-fine">Você vai para o Mercado Pago para pagar com segurança. A cobrança se repete todo mês, e dá pra cancelar aqui a qualquer momento.</p>
+      <div class="status-line" id="subMsg"></div>
+    </div>`;
+  } else {
+    const st = SUB_STATUS[s.status] || [s.status, 'off'];
+    html += `<div class="sub-card">
+      <div class="sub-top"><div><b>Meu Ponto mensal</b><small>Pagamento pelo Mercado Pago</small></div>${badge(st)}</div>
+      <div class="sub-price">${money(s.amount || price)}<span>/mês</span></div>
+      <dl class="sub-meta">
+        <div><dt>Assinante desde</dt><dd>${subDate(s.date_created)}</dd></div>
+        <div><dt>Próxima cobrança</dt><dd>${s.status === 'authorized' ? subDate(s.next_payment_date) : '—'}</dd></div>
+      </dl>
+      ${s.status === 'pending' ? '<p class="acct-note">O pagamento ainda não foi concluído no Mercado Pago. Termine por lá para ativar a assinatura.</p>' : ''}
+      ${s.status === 'paused' ? '<p class="acct-note">A assinatura está pausada no Mercado Pago e não haverá cobranças até ser retomada.</p>' : ''}
+      <div class="sub-actions">
+        ${s.status === 'pending' && s.init_point ? `<a class="btn btn-primary" href="${escHtml(s.init_point)}">Concluir pagamento</a>` : ''}
+        <button type="button" class="btn btn-danger-soft" id="subCancelAsk">Cancelar assinatura</button>
+      </div>
+      <div class="sub-confirm" id="subConfirm" hidden>
+        <b>Cancelar a assinatura?</b>
+        <p>Não haverá novas cobranças. Seus registros continuam salvos na sua conta.</p>
+        <div class="sub-actions">
+          <button type="button" class="btn btn-ghost" id="subCancelNo">Manter</button>
+          <button type="button" class="btn btn-danger auth-submit" id="subCancelYes" style="height:44px;font-size:14px;"><span class="spin"></span><span>Sim, cancelar</span></button>
+        </div>
+      </div>
+      <div class="status-line" id="subMsg"></div>
+      <a class="sub-link" href="https://www.mercadopago.com.br/subscriptions" target="_blank" rel="noopener">Ver no Mercado Pago (cartão e recibos) <svg class="ic"><use href="#i-external"/></svg></a>
+    </div>`;
+  }
+  if(s){
+    html += `<div class="sub-pay"><h4>Pagamentos</h4>${payments.length
+      ? payments.map(p=> `<div class="pay-row"><span>${subDate(p.date)}</span>${badge(PAY_STATUS[p.status] || [p.status || '—', 'off'])}<span class="amt">${money(p.amount)}</span></div>`).join('')
+      : '<div class="pay-empty">Nenhum pagamento ainda.</div>'}</div>`;
+  }
+  box.innerHTML = html;
+
+  const checkout = document.getElementById('subCheckout');
+  if(checkout) checkout.addEventListener('click', async ()=>{
+    checkout.disabled = true; checkout.classList.add('loading');
+    try{
+      const j = await subApi('POST', { action:'checkout' });
+      // guarda o id na conta (o servidor confere que a assinatura é mesmo deste usuário)
+      await supabaseClient.auth.updateUser({ data: { mp_preapproval_id: j.id } }).catch(()=>{});
+      location.href = j.init_point;
+    }catch(e){
+      checkout.disabled = false; checkout.classList.remove('loading');
+      acctMsg('subMsg','error', e.message);
+    }
+  });
+  const ask = document.getElementById('subCancelAsk');
+  if(ask){
+    const confirmBox = document.getElementById('subConfirm');
+    ask.addEventListener('click', ()=>{ confirmBox.hidden = false; ask.hidden = true; });
+    document.getElementById('subCancelNo').addEventListener('click', ()=>{ confirmBox.hidden = true; ask.hidden = false; });
+    const yes = document.getElementById('subCancelYes');
+    yes.addEventListener('click', async ()=>{
+      yes.disabled = true; yes.classList.add('loading');
+      try{
+        await subApi('POST', { action:'cancel' });
+        await loadSubscription();
+        acctMsg('subMsg','ok','Assinatura cancelada. Não haverá novas cobranças.');
+      }catch(e){
+        yes.disabled = false; yes.classList.remove('loading');
+        acctMsg('subMsg','error', e.message);
+      }
+    });
+  }
+}
+
 // ---------- menu lateral (celular) ----------
 const drawer = document.getElementById('drawer');
 const drawerBtn = document.getElementById('btnDrawer');
@@ -3388,6 +3708,7 @@ async function startApp(){
   renderAll();
   if(dataLoaded){ runAutoBackupIfNeeded(); relinkOrphanPhotos(); }
   if(dataLoaded && !state.onboardingDone) setTimeout(openTour, 400);
+  if(location.hash === '#assinatura' && currentUser){ history.replaceState(null, '', appUrl()); openAccount('plano'); return; }
   maybeSuggestInstall();
 }
 bootAuth();
