@@ -1,4 +1,4 @@
-// Meu Ponto — service worker mínimo para o app poder ser instalado.
+// Meu Banco de Horas — service worker mínimo para o app poder ser instalado.
 // Rede primeiro: sempre carrega a versão mais nova; o cache só entra se estiver offline.
 const CACHE = 'meu-ponto-v3';
 const SHELL = ['/app', '/icons/icon-192.png?v=3', '/icons/icon-512.png?v=3'];

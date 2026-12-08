@@ -1,7 +1,7 @@
 {
   "id": "/app",
-  "name": "Meu Ponto",
-  "short_name": "Meu Ponto",
+  "name": "Meu Banco de Horas",
+  "short_name": "Banco de Horas",
   "description": "Registre o ponto com foto e acompanhe seu banco de horas.",
   "lang": "pt-BR",
   "start_url": "/app",

@@ -165,7 +165,7 @@ export default async function handler(req, res) {
       const created = await mp('/preapproval', token, {
         method: 'POST',
         body: JSON.stringify({
-          reason: 'Meu Ponto — assinatura mensal',
+          reason: 'Meu Banco de Horas — assinatura mensal',
           external_reference: user.id,
           payer_email: user.email,
           back_url: `https://${host}/app#assinatura`,
