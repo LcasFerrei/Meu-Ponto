@@ -14,9 +14,35 @@ function extractGeminiText(data) {
   return '';
 }
 
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://swjswlooxolztpuziwln.supabase.co';
+const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || 'sb_publishable_ibV7XHO7F3XmnNgHmzNRkA_qhgzLHHR';
+
+// Só quem está logado e tem acesso (teste, assinatura ou vitalício) usa a leitura por IA.
+async function checkAccess(req) {
+  const auth = req.headers.authorization || '';
+  if (!auth.startsWith('Bearer ')) return { status: 401, error: 'Faça login de novo para ler a foto.' };
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/meu_acesso`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: auth, 'Content-Type': 'application/json' },
+    body: '{}',
+  });
+  if (r.status === 401 || r.status === 403) return { status: 401, error: 'Sua sessão expirou. Faça login de novo.' };
+  if (r.ok) {
+    const acesso = await r.json();
+    if (acesso && acesso.tem === false) return { status: 402, error: 'Seu teste grátis terminou. Assine para continuar usando a leitura por foto.' };
+  }
+  return null;
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
+    return;
+  }
+
+  const denied = await checkAccess(req);
+  if (denied) {
+    res.status(denied.status).json({ error: denied.error });
     return;
   }
 

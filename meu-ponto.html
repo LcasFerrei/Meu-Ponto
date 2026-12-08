@@ -681,6 +681,28 @@
   .pay-row .amt{font-weight:700;margin-left:auto;}
   .pay-empty{font-size:13px;color:var(--muted);padding:8px 0;}
 
+  /* ---------- teste grátis e bloqueio ---------- */
+  .trial-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--brand-50);color:var(--text);border:1px solid var(--brand-100);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;font-size:13.5px;}
+  .trial-bar[hidden]{display:none;}
+  .trial-bar .ic{color:var(--brand);}
+  .trial-bar b{color:var(--brand);}
+  .trial-bar button{margin-left:auto;border:none;background:var(--brand);color:#fff;font:inherit;font-weight:700;font-size:13px;height:32px;padding:0 14px;border-radius:8px;cursor:pointer;}
+  .trial-bar.urgent{background:var(--warn-bg);border-color:transparent;}
+  .trial-bar.urgent .ic,.trial-bar.urgent b{color:var(--warn);}
+  .paywall{z-index:70;background:rgba(8,15,30,.62);}
+  .paywall-modal{max-width:430px;text-align:center;}
+  .paywall-art{width:64px;height:64px;border-radius:18px;margin:4px auto 14px;background:var(--brand-50);color:var(--brand);display:flex;align-items:center;justify-content:center;}
+  .paywall-art .ic{width:30px;height:30px;}
+  .paywall-modal h3{font-size:21px;margin:0 0 8px;}
+  .paywall-modal > p{font-size:14px;color:var(--muted);line-height:1.55;margin:0;}
+  .paywall-modal .sub-card{text-align:left;}
+  .paywall-links{display:flex;justify-content:center;gap:6px 18px;flex-wrap:wrap;margin-top:14px;}
+  .paywall-links button{background:none;border:none;font:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;padding:4px 0;}
+  .paywall-links button:hover{color:var(--text);}
+  .sub-life{display:flex;gap:12px;align-items:center;}
+  .sub-life .paywall-art{margin:0;width:48px;height:48px;border-radius:14px;flex-shrink:0;}
+  .sub-life .paywall-art .ic{width:24px;height:24px;}
+
   /* ---------- tutorial de boas-vindas ---------- */
   .tour-modal{max-width:460px;}
   .tour-step{display:none;}
@@ -830,7 +852,7 @@
       <div class="auth-view" data-view="signup">
         <button type="button" class="link-btn auth-back" data-go="login"><svg class="ic ic-sm"><use href="#i-arrow-left"/></svg>Voltar para o login</button>
         <h1 class="auth-title">Criar conta</h1>
-        <p class="auth-lead">Leva menos de um minuto. Seus dados ficam só com você.</p>
+        <p class="auth-lead">Comece com <b>7 dias grátis</b>, sem cartão. Leva menos de um minuto.</p>
         <form class="auth-form" id="signupForm" autocomplete="on" novalidate>
           <label for="signupName">Nome</label>
           <div class="auth-field"><svg class="ic"><use href="#i-user"/></svg><input type="text" id="signupName" name="name" autocomplete="name" placeholder="Como quer ser chamado" required></div>
@@ -964,6 +986,7 @@
 </aside>
 
 <main class="wrap">
+  <div class="trial-bar" id="trialBar" hidden><svg class="ic"><use href="#i-hourglass"/></svg><span id="trialText"></span><button type="button" id="btnTrialSubscribe">Assinar</button></div>
 
   <section class="hero">
     <div class="hero-main">
@@ -1270,6 +1293,22 @@
     <div class="acct-pane" data-pane="plano" id="subBox"></div>
 
     <button class="btn btn-ghost" id="btnAccountClose">Fechar</button>
+  </div>
+</div>
+
+<!-- Bloqueio: teste grátis terminou / assinatura venceu -->
+<div class="overlay paywall" id="paywallOverlay" data-cancel="btnPaywallStay">
+  <div class="modal paywall-modal" role="dialog" aria-labelledby="paywallTitle">
+    <div class="paywall-art"><svg class="ic"><use href="#i-lock"/></svg></div>
+    <h3 id="paywallTitle">Seu teste grátis terminou</h3>
+    <p id="paywallText">Seus registros continuam salvos. Assine para voltar a registrar batidas e acompanhar o banco de horas.</p>
+    <div id="paywallPlan"></div>
+    <div class="paywall-links">
+      <button type="button" id="btnPaywallRecheck">Já paguei, verificar de novo</button>
+      <button type="button" id="btnPaywallBackup">Baixar meus dados</button>
+      <button type="button" id="btnPaywallLogout">Sair da conta</button>
+    </div>
+    <button type="button" id="btnPaywallStay" hidden></button>
   </div>
 </div>
 
@@ -1942,9 +1981,10 @@ Responda APENAS com um JSON válido, sem markdown, sem crases, sem texto antes o
 {"data":"AAAA-MM-DD ou null","horario":"HH:MM ou null"}`;
 
   try{
+    const session = supabaseClient ? (await supabaseClient.auth.getSession()).data.session : null;
     const response = await fetch("/api/ler-ponto", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(session ? { Authorization: 'Bearer ' + session.access_token } : {}) },
       body: JSON.stringify({
         mimeType: pendingImage.mimeType,
         imageBase64: pendingImage.base64,
@@ -1953,6 +1993,11 @@ Responda APENAS com um JSON válido, sem markdown, sem crases, sem texto antes o
     });
     const data = await response.json();
     console.log('Resposta da leitura de foto (debug):', data);
+    if(!response.ok && data.error){
+      showStatus('analyzeStatus','error', data.error);
+      if(response.status === 402) checkAccess();
+      return;
+    }
     let raw = data.text || '';
     raw = raw.replace(/```json|```/g, '').trim();
     const parsed = JSON.parse(raw);
@@ -3471,31 +3516,60 @@ async function subApi(method, body){
 async function loadSubscription(){
   const box = document.getElementById('subBox');
   box.innerHTML = '<div class="sub-loading">Carregando sua assinatura…</div>';
-  try{ subData = await subApi('GET'); renderSubscription(); }
+  try{ subData = await subApi('GET'); renderSubscription(); applyAccess(); }
   catch(e){
     box.innerHTML = `<div class="status-line show error">Não foi possível carregar a assinatura. ${escHtml(e.message)}</div><button type="button" class="btn btn-ghost" id="subRetry">Tentar de novo</button>`;
     document.getElementById('subRetry').addEventListener('click', loadSubscription);
   }
 }
-function renderSubscription(){
-  const box = document.getElementById('subBox');
-  const { configured, price, subscription: s, payments = [] } = subData;
-  const active = s && s.status !== 'cancelled';
-  let html = configured ? '' : '<div class="status-line show info">Os pagamentos ainda não foram ativados. Em breve você poderá assinar por aqui.</div>';
-  if(!active){
-    html += `<div class="sub-card">
-      <div class="sub-top"><div><b>Meu Ponto mensal</b><small>Tudo incluído, cancele quando quiser</small></div>${s ? badge(SUB_STATUS.cancelled) : ''}</div>
+function planCardHtml(price, s, configured){
+  return `<div class="sub-card">
+      <div class="sub-top"><div><b>Meu Ponto mensal</b><small>Tudo incluído, cancele quando quiser</small></div>${s && s.status === 'cancelled' ? badge(SUB_STATUS.cancelled) : ''}</div>
       <div class="sub-price">${money(price)}<span>/mês</span></div>
       <ul class="sub-perks">
         <li><svg class="ic"><use href="#i-check"/></svg>Batidas, banco de horas e relatórios</li>
         <li><svg class="ic"><use href="#i-check"/></svg>Leitura do comprovante por foto</li>
         <li><svg class="ic"><use href="#i-check"/></svg>Seus dados salvos na nuvem, em qualquer aparelho</li>
       </ul>
-      ${s ? `<p class="acct-note">Sua assinatura anterior foi cancelada em ${subDate(s.last_modified)}.</p>` : ''}
-      <button type="button" class="btn btn-primary auth-submit" id="subCheckout" ${configured ? '' : 'disabled'}><span class="spin"></span><svg class="ic"><use href="#i-card"/></svg><span>${s ? 'Assinar de novo' : 'Assinar'} com Mercado Pago</span></button>
-      <p class="sub-fine">Você vai para o Mercado Pago para pagar com segurança. A cobrança se repete todo mês, e dá pra cancelar aqui a qualquer momento.</p>
-      <div class="status-line" id="subMsg"></div>
+      ${s && s.status === 'cancelled' ? `<p class="acct-note">Sua assinatura anterior foi cancelada em ${subDate(s.last_modified)}.</p>` : ''}
+      ${s && s.status === 'pending' && s.init_point
+        ? `<a class="btn btn-primary auth-submit" href="${escHtml(s.init_point)}"><svg class="ic"><use href="#i-card"/></svg><span>Concluir pagamento</span></a>`
+        : `<button type="button" class="btn btn-primary auth-submit js-checkout" ${configured ? '' : 'disabled'}><span class="spin"></span><svg class="ic"><use href="#i-card"/></svg><span>${s ? 'Assinar de novo' : 'Assinar'} com Mercado Pago</span></button>`}
+      <p class="sub-fine">${configured ? 'Você vai para o Mercado Pago para pagar com segurança. A cobrança se repete todo mês, e dá pra cancelar a qualquer momento.' : 'Os pagamentos ainda não foram ativados. Em breve você poderá assinar por aqui.'}</p>
+      <div class="status-line js-checkout-msg"></div>
     </div>`;
+}
+function bindCheckout(root){
+  root.querySelectorAll('.js-checkout').forEach(btn=> btn.addEventListener('click', async ()=>{
+    const msg = root.querySelector('.js-checkout-msg');
+    btn.disabled = true; btn.classList.add('loading');
+    try{
+      const j = await subApi('POST', { action:'checkout' });
+      // guarda o id na conta (o servidor confere que a assinatura é mesmo deste usuário)
+      await supabaseClient.auth.updateUser({ data: { mp_preapproval_id: j.id } }).catch(()=>{});
+      location.href = j.init_point;
+    }catch(e){
+      btn.disabled = false; btn.classList.remove('loading');
+      if(msg){ msg.className = 'status-line js-checkout-msg show error'; msg.textContent = e.message; }
+    }
+  }));
+}
+function renderSubscription(){
+  const box = document.getElementById('subBox');
+  const { configured, price, subscription: s, payments = [] } = subData;
+  const acc = subData.acesso;
+  const active = s && s.status !== 'cancelled' && s.status !== 'pending';
+  let html = '';
+  if(acc && acc.vitalicio && !active){
+    box.innerHTML = `<div class="sub-card"><div class="sub-life"><div class="paywall-art"><svg class="ic"><use href="#i-shield"/></svg></div>
+      <div class="sub-top" style="flex:1"><div><b>Acesso vitalício</b><small>Todos os recursos liberados, sem cobrança.</small></div>${badge(['Vitalício','ok'])}</div></div></div>`;
+    return;
+  }
+  if(acc && !acc.vitalicio && !acc.assinante && acc.tem && acc.teste_ate){
+    html += `<div class="status-line show info">Você está no teste grátis até <b>${subDate(acc.teste_ate)}</b>. Assine para continuar depois disso.</div>`;
+  }
+  if(!active){
+    html += planCardHtml(price, s, configured);
   } else {
     const st = SUB_STATUS[s.status] || [s.status, 'off'];
     html += `<div class="sub-card">
@@ -3529,20 +3603,7 @@ function renderSubscription(){
       : '<div class="pay-empty">Nenhum pagamento ainda.</div>'}</div>`;
   }
   box.innerHTML = html;
-
-  const checkout = document.getElementById('subCheckout');
-  if(checkout) checkout.addEventListener('click', async ()=>{
-    checkout.disabled = true; checkout.classList.add('loading');
-    try{
-      const j = await subApi('POST', { action:'checkout' });
-      // guarda o id na conta (o servidor confere que a assinatura é mesmo deste usuário)
-      await supabaseClient.auth.updateUser({ data: { mp_preapproval_id: j.id } }).catch(()=>{});
-      location.href = j.init_point;
-    }catch(e){
-      checkout.disabled = false; checkout.classList.remove('loading');
-      acctMsg('subMsg','error', e.message);
-    }
-  });
+  bindCheckout(box);
   const ask = document.getElementById('subCancelAsk');
   if(ask){
     const confirmBox = document.getElementById('subConfirm');
@@ -3554,6 +3615,7 @@ function renderSubscription(){
       try{
         await subApi('POST', { action:'cancel' });
         await loadSubscription();
+        applyAccess();
         acctMsg('subMsg','ok','Assinatura cancelada. Não haverá novas cobranças.');
       }catch(e){
         yes.disabled = false; yes.classList.remove('loading');
@@ -3562,6 +3624,50 @@ function renderSubscription(){
     });
   }
 }
+
+// ---------- teste grátis e bloqueio ----------
+// O banco é quem decide (função meu_acesso): sem acesso, ele já recusa gravações.
+// Aqui só mostramos o aviso do teste e a tela de bloqueio. Se o servidor não responder, não bloqueia.
+async function checkAccess(){
+  if(!supabaseClient || !currentUser) return;
+  try{ subData = await subApi('GET'); }
+  catch(e){ console.warn('Não foi possível verificar a assinatura', e); return; }
+  applyAccess();
+}
+function applyAccess(){
+  const acc = subData && subData.acesso;
+  const bar = document.getElementById('trialBar');
+  const paywall = document.getElementById('paywallOverlay');
+  if(!acc){ bar.hidden = true; paywall.classList.remove('show'); return; }
+  const trial = acc.tem && !acc.vitalicio && !acc.assinante;
+  bar.hidden = !trial;
+  if(trial){
+    const left = Math.max(0, Math.ceil((new Date(acc.teste_ate) - Date.now()) / 86400000));
+    document.getElementById('trialText').innerHTML = left <= 1
+      ? '<b>Seu teste grátis termina hoje.</b> Assine para não perder o acesso.'
+      : `Teste grátis: faltam <b>${left} dias</b>.`;
+    bar.classList.toggle('urgent', left <= 2);
+  }
+  if(acc.tem){ paywall.classList.remove('show'); return; }
+  const s = subData.subscription;
+  const hadPlan = s && (s.status === 'cancelled' || s.status === 'paused');
+  document.getElementById('paywallTitle').textContent = hadPlan ? 'Sua assinatura terminou' : (s && s.status === 'pending' ? 'Falta concluir o pagamento' : 'Seu teste grátis terminou');
+  document.getElementById('paywallText').textContent = 'Seus registros continuam salvos. Assine para voltar a registrar batidas e acompanhar o banco de horas.';
+  const plan = document.getElementById('paywallPlan');
+  plan.innerHTML = planCardHtml(subData.price, s, subData.configured);
+  bindCheckout(plan);
+  document.querySelectorAll('.overlay.show').forEach(o=>{ if(o !== paywall) o.classList.remove('show'); });
+  paywall.classList.add('show');
+}
+document.getElementById('btnTrialSubscribe').addEventListener('click', ()=> openAccount('plano'));
+document.getElementById('btnPaywallStay').addEventListener('click', ()=>{}); // não fecha
+document.getElementById('btnPaywallRecheck').addEventListener('click', async (ev)=>{
+  const b = ev.currentTarget; b.disabled = true; b.textContent = 'Verificando…';
+  await checkAccess();
+  b.disabled = false; b.textContent = 'Já paguei, verificar de novo';
+});
+document.getElementById('btnPaywallBackup').addEventListener('click', ()=> document.getElementById('btnExportBackup').click());
+document.getElementById('btnPaywallLogout').addEventListener('click', ()=> document.getElementById('btnLogout').click());
 
 // ---------- menu lateral (celular) ----------
 const drawer = document.getElementById('drawer');
@@ -3707,9 +3813,14 @@ async function startApp(){
   });
   selectNextPendingType();
   renderAll();
+  await checkAccess();
+  const blocked = !!(subData && subData.acesso && !subData.acesso.tem);
+  const backFromMP = location.hash === '#assinatura'; // volta do Mercado Pago
+  if(backFromMP) history.replaceState(null, '', appUrl());
+  if(blocked) return;
   if(dataLoaded){ runAutoBackupIfNeeded(); relinkOrphanPhotos(); }
+  if(backFromMP && currentUser){ openAccount('plano'); return; }
   if(dataLoaded && !state.onboardingDone) setTimeout(openTour, 400);
-  if(location.hash === '#assinatura' && currentUser){ history.replaceState(null, '', appUrl()); openAccount('plano'); return; }
   maybeSuggestInstall();
 }
 bootAuth();

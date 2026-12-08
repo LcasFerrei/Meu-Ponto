@@ -4,18 +4,21 @@
 //   MP_ACCESS_TOKEN  obrigatória. Access Token de produção (APP_USR-...) ou de teste (TEST-...)
 //                    em mercadopago.com.br/developers → Suas integrações → Credenciais.
 //   MP_PRICE         opcional, valor mensal em reais (padrão 14.99).
+//   SUPABASE_SERVICE_ROLE_KEY  obrigatória para liberar quem paga: grava a situação da assinatura
+//                    na tabela public.assinaturas (Supabase → Project Settings → API Keys → secret).
 //
 // O navegador manda o token de sessão do Supabase; aqui confirmamos quem é o usuário e
 // só mexemos em assinaturas cujo external_reference é o id dele. O id da assinatura fica
 // em user_metadata.mp_preapproval_id (gravado pelo app), mas nunca é confiado sem essa checagem.
 //
-//   GET  /api/assinatura                      → { configured, price, subscription, payments }
+//   GET  /api/assinatura                      → { configured, price, subscription, payments, acesso }
 //   POST /api/assinatura { action:'checkout' } → { init_point }  (página de pagamento do Mercado Pago)
 //   POST /api/assinatura { action:'cancel' }   → { subscription }
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://swjswlooxolztpuziwln.supabase.co';
 const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || 'sb_publishable_ibV7XHO7F3XmnNgHmzNRkA_qhgzLHHR';
 const MP = 'https://api.mercadopago.com';
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -73,6 +76,39 @@ function publicSubscription(s) {
   };
 }
 
+// Situação de acesso calculada pelo banco (teste de 7 dias, vitalício ou assinatura).
+async function getAccess(req) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/meu_acesso`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: req.headers.authorization, 'Content-Type': 'application/json' },
+    body: '{}',
+  });
+  if (!r.ok) return null; // script SQL ainda não rodado: o app não bloqueia ninguém
+  return r.json();
+}
+
+// Grava no banco o que o Mercado Pago diz (só o servidor pode escrever nessa tabela).
+async function syncSubscription(user, sub, payments) {
+  if (!SERVICE_KEY || !sub) return;
+  const paid = payments.filter((p) => ['approved', 'authorized', 'processed'].includes(p.status) && p.date);
+  let pagoAte = null;
+  if (paid.length) {
+    const last = new Date(paid.map((p) => p.date).sort().pop());
+    last.setMonth(last.getMonth() + 1);
+    last.setDate(last.getDate() + 2); // folga para a próxima cobrança ser processada
+    pagoAte = last.toISOString();
+  }
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/assinaturas?on_conflict=user_id`, {
+    method: 'POST',
+    headers: {
+      apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json',
+      Prefer: 'resolution=merge-duplicates,return=minimal',
+    },
+    body: JSON.stringify({ user_id: user.id, status: sub.status, mp_preapproval_id: sub.id, pago_ate: pagoAte, atualizado_em: new Date().toISOString() }),
+  });
+  if (!r.ok) console.error('assinatura: falha ao gravar no Supabase', r.status, await r.text().catch(() => ''));
+}
+
 async function listPayments(sub, token) {
   if (!sub) return [];
   try {
@@ -97,13 +133,21 @@ export default async function handler(req, res) {
     if (req.method !== 'GET' && req.method !== 'POST') throw new HttpError(405, 'Method not allowed');
     const user = await getUser(req);
     if (!token) {
-      res.status(200).json({ configured: false, price, subscription: null, payments: [] });
+      if (req.method === 'POST') throw new HttpError(503, 'Os pagamentos ainda não foram ativados.');
+      res.status(200).json({ configured: false, price, subscription: null, payments: [], acesso: await getAccess(req) });
       return;
     }
 
     if (req.method === 'GET') {
-      const sub = await findSubscription(user, token);
-      res.status(200).json({ configured: true, price, subscription: publicSubscription(sub), payments: await listPayments(sub, token) });
+      let sub = null, payments = [];
+      try {
+        sub = await findSubscription(user, token);
+        payments = await listPayments(sub, token);
+        await syncSubscription(user, sub, payments);
+      } catch (e) {
+        console.error('assinatura: Mercado Pago indisponível', e.message);
+      }
+      res.status(200).json({ configured: true, price, subscription: publicSubscription(sub), payments, acesso: await getAccess(req) });
       return;
     }
 
@@ -137,6 +181,7 @@ export default async function handler(req, res) {
       const current = await findSubscription(user, token);
       if (!current || current.status === 'cancelled') throw new HttpError(404, 'Nenhuma assinatura ativa para cancelar.');
       const updated = await mp(`/preapproval/${current.id}`, token, { method: 'PUT', body: JSON.stringify({ status: 'cancelled' }) });
+      await syncSubscription(user, updated, await listPayments(updated, token)); // o mês já pago continua valendo
       res.status(200).json({ subscription: publicSubscription(updated) });
       return;
     }
