@@ -1,18 +1,21 @@
 # Instagram: Meu Banco de Horas
 
-Doze posts no formato do feed (1080×1350, 4:5). Cada imagem tem a legenda logo abaixo, pronta para copiar.
+Dezenove posts no formato do feed (1080×1350, 4:5). Cada imagem tem a legenda logo abaixo, pronta para copiar.
 
-**Ordem sugerida (4 semanas):**
+**Ordem sugerida (7 semanas):**
 - Semana 1: 1 → 3 → 2
 - Semana 2: 4 → 7 → 6
 - Semana 3: 9 → 8 → 10
 - Semana 4: 11 → 5 → 12
+- Semana 5: 13 → 17 → 16
+- Semana 6: 15 → 18 → 14
+- Semana 7: 19 (e repita os que mais engajaram)
 
 Intercale posts para o funcionário (quem assina), posts educativos (os que mais são salvos e compartilhados) e posts para o empregador. O post de preço entra depois que a pessoa já conhece o app.
 **Frequência:** 3 posts por semana (seg, qua, sex), entre 12h e 13h ou entre 18h e 19h, quando o pessoal está no almoço ou saindo do trabalho.
 **Bio:** coloque o link do site. Todos os posts mandam para "link na bio".
 
-Para mudar textos ou cores: edite `fonte/posts.html`, abra no Chrome com `#p1` … `#p12` no fim do endereço e gere as imagens de novo.
+Para mudar textos ou cores: edite `fonte/posts.html`, abra no Chrome com `#p1` … `#p19` no fim do endereço e gere as imagens de novo.
 
 ---
 
@@ -231,3 +234,124 @@ Depois é só acompanhar o seu saldo, e saber na hora quando precisa compensar. 
 Link na bio.
 
 #bancodehoras #pontoeletronico #CLT #trabalhador #horaextra #organização #produtividade #app
+
+---
+
+## 13 · Funcionários · Importe o espelho de ponto
+Arquivo: `13-funcionarios-importar-espelho.png`
+
+Tem o espelho de ponto ou o cartão de ponto da empresa em PDF? Não precisa digitar dia por dia. 📄
+
+Toque em "Importar folha", envie o PDF (ou fotos das páginas) e a IA lê todos os dias: entrada, almoço, saída, feriados, férias e atestados.
+
+✅ Funciona com o layout de qualquer empresa
+✅ Você revisa tudo antes de salvar
+✅ No fim, compara o saldo do app com o saldo da folha
+
+Teste 7 dias grátis. Link na bio.
+
+#espelhodeponto #cartaodeponto #bancodehoras #pontoeletronico #CLT #trabalhador #inteligenciaartificial #horaextra
+
+---
+
+## 14 · Funcionários · Seu saldo bate com o do RH?
+Arquivo: `14-funcionarios-saldo-bate-rh.png`
+
+O RH diz um número, você acha que é outro. Quem está certo? 🤔
+
+O Meu Banco de Horas calcula batida a batida, com a mesma tolerância da CLT (5 minutos por marcação, 10 por dia). Se o saldo bate, ótimo. Se não bate, você vê exatamente em qual dia está a diferença e pode conversar com o RH com dados na mão.
+
+Teste 7 dias grátis, sem cartão. Link na bio.
+
+#bancodehoras #RH #CLT #horaextra #trabalhador #direitosdotrabalhador #pontoeletronico #holerite
+
+---
+
+## 15 · Funcionários · Hora extra tem regra
+Arquivo: `15-funcionarios-hora-extra-clt.png`
+
+Salve para não esquecer: ⚖️
+
+⏱️ Até 2 horas extras por dia, em regra (CLT, art. 59)
+💰 A hora extra vale pelo menos 50% a mais que a normal (Constituição, art. 7º, XVI)
+📅 Domingo ou feriado trabalhado sem folga compensatória é pago em dobro (Súmula 146 do TST)
+
+No banco de horas, a hora extra vira folga em vez de dinheiro. Por isso vale acompanhar o saldo de perto.
+
+Convenções coletivas podem trazer regras melhores. Na dúvida, consulte o seu sindicato.
+
+#horaextra #CLT #direitosdotrabalhador #bancodehoras #leistrabalhistas #trabalhador #carteiraassinada #feriado
+
+---
+
+## 16 · Empregadores · Do espelho ao saldo explicado
+Arquivo: `16-empregadores-espelho-saldo.png`
+
+Sua empresa já gera o espelho de ponto todo mês. O problema é que pouca gente entende aquele PDF. 🧾
+
+Com o Meu Banco de Horas:
+1️⃣ O RH envia o espelho, como sempre (nenhum sistema novo)
+2️⃣ O funcionário importa o PDF no app e a IA lê todos os dias
+3️⃣ O saldo aparece explicado, dia a dia
+
+Resultado: menos dúvida e menos chamado no RH no fechamento.
+
+Controle pessoal do funcionário. Não substitui o registro de ponto oficial da empresa.
+
+#RH #departamentopessoal #espelhodeponto #gestaodepessoas #bancodehoras #pequenasempresas #CLT #folhadepagamento
+
+---
+
+## 17 · Enquete · Com que frequência você confere?
+Arquivo: `17-enquete-banco-de-horas.png`
+
+Seja sincero, ninguém vai julgar. 😅
+
+Com que frequência você confere o seu banco de horas?
+
+A) Todo dia 😎
+B) Só quando chega o holerite 🧾
+C) Nunca, confio no RH 🙏
+D) Nem sei onde ver 🤷
+
+Comenta a sua letra e marque aquele colega que é a letra D. 👇
+
+#bancodehoras #enquete #trabalhador #CLT #horaextra #rotinadetrabalho #pontoeletronico
+
+---
+
+## 18 · Funcionários · Férias, feriado e atestado não viram débito
+Arquivo: `18-funcionarios-ferias-feriado-atestado.png`
+
+Dia de férias, feriado ou atestado não é falta. Não pode virar hora negativa no banco. 🗓️
+
+No Meu Banco de Horas você marca o tipo do dia com um toque:
+🏖️ Férias
+🎉 Feriado
+🩺 Atestado ou licença médica
+😴 Folga compensada pelo banco
+
+E o saldo continua certo, sem débito indevido.
+
+Teste 7 dias grátis. Link na bio.
+
+#ferias #feriado #atestadomedico #bancodehoras #CLT #trabalhador #direitosdotrabalhador #pontoeletronico
+
+---
+
+## 19 · Funcionários · O app segue a sua escala
+Arquivo: `19-funcionarios-escalas.png`
+
+Cada empresa tem uma escala. O Meu Banco de Horas se ajusta à sua. 🗓️
+
+📌 5x2: segunda a sexta, fim de semana livre
+📌 6x1: segunda a sábado, folga no domingo
+📌 4x3: segunda a quinta, dias mais longos e 3 dias de folga
+📌 Do seu jeito: cada dia com o seu horário, como sábado até o meio-dia
+
+Trabalhou num dia de folga? Tudo conta como hora extra.
+Mudou de escala? Salve a nova com a data de início e os meses anteriores continuam iguais.
+
+Teste 7 dias grátis, sem cartão. Link na bio.
+
+#escaladetrabalho #6x1 #5x2 #bancodehoras #CLT #trabalhador #jornadadetrabalho #horaextra #pontoeletronico
