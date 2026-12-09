@@ -705,6 +705,62 @@
   .sub-life .paywall-art{margin:0;width:48px;height:48px;border-radius:14px;flex-shrink:0;}
   .sub-life .paywall-art .ic{width:24px;height:24px;}
 
+  /* ---------- importar folha de ponto ---------- */
+  .import-modal{max-width:760px;}
+  .imp-step{display:none;}
+  .imp-step.show{display:block;animation:pop .16s ease-out;}
+  .drop{display:flex;flex-direction:column;align-items:center;gap:8px;border:2px dashed var(--border-strong);border-radius:16px;padding:30px 20px;text-align:center;cursor:pointer;background:var(--surface-2);transition:border-color .15s,background .15s;}
+  .drop:hover,.drop.over{border-color:var(--brand);background:var(--brand-50);}
+  .drop .ic{width:34px;height:34px;color:var(--brand);}
+  .drop b{font-size:15px;}
+  .drop small{color:var(--muted);font-size:13px;}
+  .imp-files{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .imp-file{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;background:var(--surface-2);border:1px solid var(--border);border-radius:99px;padding:6px 8px 6px 12px;max-width:100%;}
+  .imp-file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px;}
+  .imp-file button{border:none;background:none;color:var(--subtle);cursor:pointer;display:flex;padding:2px;border-radius:6px;}
+  .imp-file button:hover{color:var(--neg);}
+  .imp-file .ic{width:15px;height:15px;}
+  .imp-tips{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px;font-size:13px;color:var(--muted);}
+  .imp-tips li{display:flex;gap:8px;align-items:flex-start;}
+  .imp-tips .ic{width:15px;height:15px;color:var(--pos);margin-top:2px;}
+  .imp-loading{text-align:center;padding:40px 10px;}
+  .imp-loading .spinner{width:42px;height:42px;border-radius:50%;border:4px solid var(--brand-100);border-top-color:var(--brand);animation:spinr .8s linear infinite;margin:0 auto 16px;}
+  .imp-loading b{display:block;font-size:16px;}
+  .imp-loading small{color:var(--muted);font-size:13px;}
+  .imp-head{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin-bottom:12px;}
+  .imp-head b{color:var(--text);}
+  .imp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .imp-stats div{background:var(--surface-2);border-radius:12px;padding:10px 12px;}
+  .imp-stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums;}
+  .imp-stats small{font-size:12px;color:var(--muted);}
+  .imp-saldo{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);font-size:13px;}
+  .imp-saldo b{font-variant-numeric:tabular-nums;}
+  .imp-saldo .ok{color:var(--pos);font-weight:700;}
+  .imp-saldo .warn{color:var(--warn);font-weight:700;}
+  .imp-mode{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:14px 0 8px;font-size:13px;}
+  .imp-mode > span{font-weight:600;}
+  .imp-mode label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;color:var(--text);cursor:pointer;}
+  .imp-table-wrap{max-height:44vh;overflow:auto;border:1px solid var(--border);border-radius:12px;}
+  .imp-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;}
+  .imp-table th{position:sticky;top:0;background:var(--surface-2);text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:8px 10px;z-index:1;}
+  .imp-table td{padding:7px 10px;border-top:1px solid var(--border);white-space:nowrap;}
+  .imp-table tr.off td{opacity:.45;}
+  .imp-table td.wd{color:var(--muted);font-size:12px;}
+  .imp-table td .was{display:block;font-size:11px;color:var(--subtle);text-decoration:line-through;}
+  .imp-table input{width:16px;height:16px;accent-color:var(--brand);}
+  .imp-tag{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;}
+  .imp-tag.new{background:var(--pos-bg);color:var(--pos);}
+  .imp-tag.diff{background:var(--warn-bg);color:var(--warn);}
+  .imp-tag.same{background:var(--surface-2);color:var(--muted);}
+  .imp-tag.tipo{background:var(--brand-50);color:var(--brand);}
+  .imp-actions{display:flex;gap:8px;margin-top:14px;}
+  .imp-actions .btn{margin:0;}
+  @media (max-width:720px){
+    .imp-stats{grid-template-columns:repeat(2,1fr);}
+    .imp-table td,.imp-table th{padding:7px 6px;}
+    .imp-table th:nth-child(4),.imp-table td:nth-child(4),.imp-table th:nth-child(5),.imp-table td:nth-child(5){display:none;}
+  }
+
   /* ---------- tutorial de boas-vindas ---------- */
   .tour-modal{max-width:460px;}
   .tour-step{display:none;}
@@ -791,6 +847,7 @@
     <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
     <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
     <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></symbol>
+    <symbol id="i-file-up" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
     <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/></symbol>
     <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
@@ -932,6 +989,7 @@
     </a>
     <nav class="appbar-actions">
       <button class="nav-btn" id="btnFotos" title="Fotos das batidas"><svg class="ic"><use href="#i-image"/></svg><span class="lbl">Fotos</span></button>
+      <button class="nav-btn" id="btnImport" title="Importar folha de ponto (PDF ou foto)"><svg class="ic"><use href="#i-file-up"/></svg><span class="lbl">Importar</span></button>
       <button class="nav-btn" id="btnFerias" title="Férias"><svg class="ic"><use href="#i-plane"/></svg><span class="lbl">Férias</span></button>
       <button class="nav-btn" id="btnSettings" title="Jornada padrão"><svg class="ic"><use href="#i-sliders"/></svg><span class="lbl">Jornada</span></button>
       <div class="menu-wrap">
@@ -969,6 +1027,7 @@
   <nav class="drawer-nav">
     <div class="drawer-label">Registros</div>
     <button class="drawer-item" data-proxy="btnFotos"><span class="di"><svg class="ic"><use href="#i-image"/></svg></span><span>Fotos<small>Comprovantes das batidas</small></span></button>
+    <button class="drawer-item" data-proxy="btnImport"><span class="di"><svg class="ic"><use href="#i-file-up"/></svg></span><span>Importar folha de ponto<small>PDF ou foto do cartão de ponto</small></span></button>
     <button class="drawer-item" data-proxy="btnFerias"><span class="di"><svg class="ic"><use href="#i-plane"/></svg></span><span>Férias<small>Períodos e folgas</small></span></button>
     <button class="drawer-item" data-proxy="btnSettings"><span class="di"><svg class="ic"><use href="#i-sliders"/></svg></span><span>Jornada<small>Carga horária e almoço</small></span></button>
     <div class="drawer-label">Exportar</div>
@@ -1243,6 +1302,62 @@
     </div>
 
     <button class="btn btn-ghost" id="btnInstallClose">Agora não</button>
+  </div>
+</div>
+
+<!-- Importar folha de ponto -->
+<div class="overlay" id="importOverlay" data-cancel="btnImportClose">
+  <div class="modal import-modal" role="dialog" aria-labelledby="importTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="importTitle">Importar folha de ponto</h3>
+        <p class="modal-hint">A IA lê o cartão de ponto da sua empresa e lança todos os dias de uma vez. Você confere antes de salvar.</p>
+      </div>
+      <button type="button" class="icon-btn modal-close" data-close aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+
+    <div class="imp-step show" data-step="pick">
+      <label class="drop" id="impDrop">
+        <svg class="ic"><use href="#i-file-up"/></svg>
+        <b>Escolha o PDF ou as fotos da folha</b>
+        <small>ou arraste os arquivos para cá · até 8 páginas</small>
+        <input type="file" id="impFile" accept="application/pdf,image/*" multiple hidden>
+      </label>
+      <div class="imp-files" id="impFiles"></div>
+      <ul class="imp-tips">
+        <li><svg class="ic"><use href="#i-check"/></svg>Funciona com o espelho/cartão de ponto da maioria dos sistemas (New Ponto, Senior, TOTVS, Secullum, Pontomais…).</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Prefira o PDF original. Se for foto, deixe a folha reta, bem iluminada e inteira no quadro.</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Horas extras em colunas separadas são somadas ao horário real de entrada e saída.</li>
+      </ul>
+      <div class="status-line" id="impMsg"></div>
+      <button type="button" class="btn btn-primary" id="btnImpRead" disabled><svg class="ic"><use href="#i-sparkles"/></svg>Ler folha com IA</button>
+    </div>
+
+    <div class="imp-step" data-step="loading">
+      <div class="imp-loading"><div class="spinner"></div><b id="impLoadingText">Lendo a folha…</b><small>Isso pode levar até um minuto em folhas com várias páginas.</small></div>
+    </div>
+
+    <div class="imp-step" data-step="review">
+      <div class="imp-head" id="impHead"></div>
+      <div class="imp-stats" id="impStats"></div>
+      <div class="imp-saldo" id="impSaldo"></div>
+      <div class="imp-mode">
+        <span>Dias que já estão no app:</span>
+        <label><input type="radio" name="impMode" value="keep" checked> manter o que está no app</label>
+        <label><input type="radio" name="impMode" value="replace"> usar o da folha</label>
+      </div>
+      <div class="imp-table-wrap"><table class="imp-table">
+        <thead><tr><th><input type="checkbox" id="impAll" aria-label="Selecionar todos"></th><th>Dia</th><th>Entrada</th><th>Almoço</th><th>Volta</th><th>Saída</th><th>Situação</th></tr></thead>
+        <tbody id="impRows"></tbody>
+      </table></div>
+      <div class="status-line" id="impReviewMsg"></div>
+      <div class="imp-actions">
+        <button type="button" class="btn btn-ghost" id="btnImpBack" style="width:auto">Outra folha</button>
+        <button type="button" class="btn btn-primary" id="btnImpApply" style="flex:1"><svg class="ic"><use href="#i-check"/></svg><span id="impApplyText">Importar</span></button>
+      </div>
+    </div>
+
+    <button class="btn btn-ghost" id="btnImportClose">Fechar</button>
   </div>
 </div>
 
@@ -3398,6 +3513,274 @@ async function bootAuth(){
     enterApp(session.user);
   } else showLogin(location.hash === '#cadastro' ? 'signup' : 'login');
 }
+
+// ---------- importar folha de ponto ----------
+const importOverlay = document.getElementById('importOverlay');
+let impFiles = [];     // File[]
+let impResult = null;  // resposta normalizada da IA
+let impRows = [];      // linhas da prévia
+const IMP_MAX_PAGES = 8;
+const WEEKDAYS_SHORT = ['dom','seg','ter','qua','qui','sex','sáb'];
+function impStep(step){ importOverlay.querySelectorAll('.imp-step').forEach(el=> el.classList.toggle('show', el.dataset.step === step)); }
+function impMsg(id, kind, text){ const el = document.getElementById(id); if(!text){ el.className = 'status-line'; return; } el.className = `status-line show ${kind}`; el.textContent = text; }
+function openImport(){
+  impFiles = []; impResult = null; impRows = [];
+  renderImpFiles(); impMsg('impMsg'); impStep('pick');
+  importOverlay.classList.add('show');
+}
+function renderImpFiles(){
+  document.getElementById('impFiles').innerHTML = impFiles.map((f,i)=>
+    `<span class="imp-file"><span>${escHtml(f.name)}</span><button type="button" data-rm="${i}" aria-label="Remover"><svg class="ic"><use href="#i-x"/></svg></button></span>`).join('');
+  document.getElementById('btnImpRead').disabled = !impFiles.length;
+}
+function addImpFiles(list){
+  const ok = [...list].filter(f=> f.type === 'application/pdf' || f.type.startsWith('image/'));
+  if(ok.length < list.length) impMsg('impMsg','error','Alguns arquivos foram ignorados: envie PDF ou imagem.'); else impMsg('impMsg');
+  impFiles = impFiles.concat(ok);
+  renderImpFiles();
+}
+document.getElementById('btnImport').addEventListener('click', openImport);
+document.getElementById('btnImportClose').addEventListener('click', ()=> importOverlay.classList.remove('show'));
+document.getElementById('impFile').addEventListener('change', (ev)=>{ addImpFiles(ev.target.files); ev.target.value = ''; });
+document.getElementById('impFiles').addEventListener('click', (ev)=>{
+  const b = ev.target.closest('[data-rm]'); if(!b) return;
+  impFiles.splice(Number(b.dataset.rm), 1); renderImpFiles();
+});
+const impDrop = document.getElementById('impDrop');
+['dragenter','dragover'].forEach(t=> impDrop.addEventListener(t, (ev)=>{ ev.preventDefault(); impDrop.classList.add('over'); }));
+['dragleave','drop'].forEach(t=> impDrop.addEventListener(t, (ev)=>{ ev.preventDefault(); impDrop.classList.remove('over'); }));
+impDrop.addEventListener('drop', (ev)=> addImpFiles(ev.dataTransfer.files));
+
+// PDF → imagens (e texto, quando o PDF tiver) usando pdf.js, carregado só aqui
+let pdfjsLib = null;
+async function loadPdfJs(){
+  if(pdfjsLib) return pdfjsLib;
+  const v = '4.4.168';
+  pdfjsLib = await import(`https://cdn.jsdelivr.net/npm/pdfjs-dist@${v}/build/pdf.min.mjs`);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${v}/build/pdf.worker.min.mjs`;
+  return pdfjsLib;
+}
+function canvasToJpeg(canvas, quality = 0.82){
+  return canvas.toDataURL('image/jpeg', quality).split(',')[1];
+}
+// Monta o texto da página em linhas, respeitando a posição das colunas
+function pageTextLayout(content){
+  const rows = new Map();
+  let charW = 0, n = 0;
+  for(const it of content.items){
+    if(!it.str || !it.str.trim()) continue;
+    const y = Math.round(it.transform[5] / 3) * 3;
+    if(!rows.has(y)) rows.set(y, []);
+    rows.get(y).push(it);
+    if(it.width && it.str.length){ charW += it.width / it.str.length; n++; }
+  }
+  charW = n ? charW / n : 5;
+  return [...rows.entries()].sort((a,b)=> b[0] - a[0]).map(([, items])=>{
+    items.sort((a,b)=> a.transform[4] - b.transform[4]);
+    let line = '';
+    for(const it of items){
+      const col = Math.round(it.transform[4] / charW);
+      line += (line.length < col ? ' '.repeat(col - line.length) : (line ? ' ' : '')) + it.str;
+    }
+    return line.trimEnd();
+  }).join('\n');
+}
+async function pdfToPages(file){
+  const lib = await loadPdfJs();
+  const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const pages = [], texts = [];
+  for(let i = 1; i <= pdf.numPages && pages.length < IMP_MAX_PAGES; i++){
+    const page = await pdf.getPage(i);
+    const base = page.getViewport({ scale: 1 });
+    const viewport = page.getViewport({ scale: Math.min(2.2, 1800 / base.width) });
+    const canvas = document.createElement('canvas');
+    canvas.width = viewport.width; canvas.height = viewport.height;
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+    pages.push({ mimeType: 'image/jpeg', data: canvasToJpeg(canvas) });
+    const text = pageTextLayout(await page.getTextContent());
+    if(text.replace(/\s/g,'').length > 40) texts.push(`--- Página ${i} ---\n${text}`);
+  }
+  return { pages, text: texts.join('\n\n') };
+}
+function imageToPage(file){
+  return new Promise((resolve, reject)=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const scale = Math.min(1, 2000 / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(img.src);
+      resolve({ mimeType: 'image/jpeg', data: canvasToJpeg(canvas, 0.85) });
+    };
+    img.onerror = ()=> reject(new Error('Não consegui abrir a imagem ' + file.name));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+document.getElementById('btnImpRead').addEventListener('click', async ()=>{
+  impStep('loading');
+  const loadingText = document.getElementById('impLoadingText');
+  try{
+    loadingText.textContent = 'Preparando as páginas…';
+    let pages = [], text = '';
+    for(const f of impFiles){
+      if(f.type === 'application/pdf'){
+        const r = await pdfToPages(f);
+        pages = pages.concat(r.pages);
+        if(r.text) text += (text ? '\n\n' : '') + r.text;
+      } else pages.push(await imageToPage(f));
+    }
+    if(pages.length > IMP_MAX_PAGES) throw new Error(`São ${pages.length} páginas. Envie no máximo ${IMP_MAX_PAGES} por vez.`);
+    const size = pages.reduce((n,p)=> n + p.data.length, 0) + text.length;
+    if(size > 4.2e6) throw new Error('Os arquivos ficaram grandes demais. Envie menos páginas por vez ou fotos menores.');
+    loadingText.textContent = `Lendo ${pages.length} página${pages.length > 1 ? 's' : ''} com IA…`;
+    const session = supabaseClient ? (await supabaseClient.auth.getSession()).data.session : null;
+    const r = await fetch('/api/ler-folha', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(session ? { Authorization: 'Bearer ' + session.access_token } : {}) },
+      body: JSON.stringify({ pages, text }),
+    });
+    const j = await r.json().catch(()=> ({}));
+    if(!r.ok) throw new Error(j.error || `O servidor respondeu ${r.status}.`);
+    impResult = j;
+    buildImpRows();
+    impStep('review');
+  }catch(e){
+    console.error(e);
+    impStep('pick');
+    impMsg('impMsg','error', /failed to fetch|network/i.test(e.message) ? 'Sem conexão com o servidor. Verifique sua internet.' : e.message);
+  }
+});
+
+const IMP_TIPO_LABEL = { ferias:'Férias', feriado:'Feriado', atestado:'Atestado', licenca_medica:'Licença médica', folga_banco:'Folga do banco' };
+function impEntryFromDay(d){
+  return { entrada: d.entrada, saidaAlmoco: d.saida_almoco, voltaAlmoco: d.volta_almoco, saida: d.saida, tipo: d.tipo || null };
+}
+function sameEntry(a, b){
+  return ['entrada','saidaAlmoco','voltaAlmoco','saida'].every(k=> (a[k] || null) === (b[k] || null)) && (a.tipo || null) === (b.tipo || null);
+}
+function hasEntryData(e){ return !!(e && (e.tipo || e.entrada || e.saidaAlmoco || e.voltaAlmoco || e.saida)); }
+function buildImpRows(){
+  const mode = document.querySelector('input[name="impMode"]:checked').value;
+  impRows = impResult.dias.filter(d=> d.tipo !== 'folga').map(d=>{
+    const next = impEntryFromDay(d);
+    const cur = state.entries[d.data];
+    const status = !hasEntryData(cur) ? 'new' : (sameEntry(cur, next) ? 'same' : 'diff');
+    return { date: d.data, next, cur: hasEntryData(cur) ? cur : null, status, checked: status === 'new' || (status === 'diff' && mode === 'replace') };
+  });
+  renderImpReview();
+}
+function impSimulatedTotal(){
+  const saved = state.entries;
+  const merged = { ...saved };
+  impRows.forEach(r=>{ if(r.checked) merged[r.date] = { ...(saved[r.date] || {}), ...r.next }; });
+  state.entries = merged;
+  let total = 0;
+  try{ bancoDates().forEach(d=>{ const { diff } = computeDayResult(d); if(diff != null) total += diff; }); }
+  finally{ state.entries = saved; }
+  return total;
+}
+function parseSaldoDoc(s){
+  const m = String(s || '').match(/([+-])?\s*(\d{1,4})\s*[:h]\s*(\d{2})/);
+  if(!m) return null;
+  return (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3]));
+}
+function renderImpReview(){
+  const r = impResult;
+  const dias = r.dias;
+  const first = dias[0].data, last = dias[dias.length - 1].data;
+  document.getElementById('impHead').innerHTML = [
+    r.funcionario ? `<span>Funcionário: <b>${escHtml(r.funcionario)}</b></span>` : '',
+    r.empresa ? `<span>Empresa: <b>${escHtml(r.empresa)}</b></span>` : '',
+    `<span>Período lido: <b>${fmtDateBR(first)}/${first.slice(0,4)} a ${fmtDateBR(last)}/${last.slice(0,4)}</b></span>`,
+    r.jornada && r.jornada.entrada && r.jornada.saida ? `<span>Horário no documento: <b>${r.jornada.entrada}–${r.jornada.saida}${r.jornada.saida_almoco && r.jornada.volta_almoco ? ` (almoço ${r.jornada.saida_almoco}–${r.jornada.volta_almoco})` : ''}</b></span>` : '',
+  ].filter(Boolean).join('');
+  const worked = impRows.filter(x=> !x.next.tipo).length;
+  const special = impRows.filter(x=> x.next.tipo).length;
+  const folgas = dias.filter(d=> d.tipo === 'folga').length;
+  const conflicts = impRows.filter(x=> x.status === 'diff').length;
+  document.getElementById('impStats').innerHTML =
+    `<div><b>${worked}</b><small>dias com batidas</small></div>
+     <div><b>${special}</b><small>férias, feriados e afins</small></div>
+     <div><b>${conflicts}</b><small>diferentes do app</small></div>
+     <div><b>${folgas}</b><small>folgas ignoradas</small></div>`;
+  renderImpSaldo();
+  document.getElementById('impRows').innerHTML = impRows.map((x,i)=>{
+    const wd = WEEKDAYS_SHORT[dateWeekday(x.date)];
+    const cell = (k)=>{
+      const v = x.next[k] || '—';
+      const was = x.status === 'diff' && x.cur && (x.cur[k] || null) !== (x.next[k] || null) ? `<span class="was">${x.cur[k] || '—'}</span>` : '';
+      return `<td>${v}${was}</td>`;
+    };
+    const tag = x.status === 'same' ? '<span class="imp-tag same">Já está igual</span>'
+      : x.status === 'diff' ? '<span class="imp-tag diff">Diferente do app</span>'
+      : '<span class="imp-tag new">Novo</span>';
+    const times = x.next.tipo
+      ? `<td colspan="4"><span class="imp-tag tipo">${IMP_TIPO_LABEL[x.next.tipo] || x.next.tipo}</span></td>`
+      : cell('entrada') + cell('saidaAlmoco') + cell('voltaAlmoco') + cell('saida');
+    return `<tr class="${x.checked ? '' : 'off'}"><td><input type="checkbox" data-i="${i}" ${x.checked ? 'checked' : ''} ${x.status === 'same' ? 'disabled' : ''}></td>
+      <td>${fmtDateBR(x.date)} <span class="wd">${wd}</span></td>${times}<td>${tag}</td></tr>`;
+  }).join('');
+  updateImpCount();
+}
+function renderImpSaldo(){
+  const doc = parseSaldoDoc(impResult.saldo_banco_documento);
+  const sim = impSimulatedTotal();
+  let html = `<span>Saldo do app depois de importar: <b>${fmtSigned(sim)}</b></span>`;
+  if(doc != null){
+    const diff = Math.abs(doc - sim);
+    html += `<span>Saldo na folha: <b>${fmtSigned(doc)}</b></span>`
+      + (diff <= 15 ? '<span class="ok">✓ confere</span>' : `<span class="warn">diferença de ${fmtHM(diff)} (confira os dias marcados como diferentes)</span>`);
+  }
+  if(state.bancoInicio) html += `<span>contando desde ${fmtDateBR(state.bancoInicio)}/${state.bancoInicio.slice(0,4)}</span>`;
+  document.getElementById('impSaldo').innerHTML = html;
+}
+function updateImpCount(){
+  const n = impRows.filter(x=> x.checked).length;
+  document.getElementById('impApplyText').textContent = n ? `Importar ${n} dia${n > 1 ? 's' : ''}` : 'Nenhum dia selecionado';
+  document.getElementById('btnImpApply').disabled = !n;
+  const selectable = impRows.filter(x=> x.status !== 'same');
+  const all = document.getElementById('impAll');
+  all.checked = selectable.length > 0 && selectable.every(x=> x.checked);
+  all.indeterminate = !all.checked && selectable.some(x=> x.checked);
+}
+document.getElementById('impRows').addEventListener('change', (ev)=>{
+  const i = ev.target.dataset.i; if(i == null) return;
+  impRows[i].checked = ev.target.checked;
+  ev.target.closest('tr').classList.toggle('off', !ev.target.checked);
+  updateImpCount(); renderImpSaldo();
+});
+document.getElementById('impAll').addEventListener('change', (ev)=>{
+  impRows.forEach(x=>{ if(x.status !== 'same') x.checked = ev.target.checked; });
+  renderImpReview();
+});
+document.querySelectorAll('input[name="impMode"]').forEach(r=> r.addEventListener('change', ()=>{
+  const replace = r.value === 'replace' && r.checked;
+  impRows.forEach(x=>{ if(x.status === 'diff') x.checked = replace; });
+  renderImpReview();
+}));
+document.getElementById('btnImpBack').addEventListener('click', ()=>{ impFiles = []; renderImpFiles(); impMsg('impMsg'); impStep('pick'); });
+document.getElementById('btnImpApply').addEventListener('click', async ()=>{
+  const chosen = impRows.filter(x=> x.checked);
+  chosen.forEach(x=>{
+    const prev = state.entries[x.date] || {};
+    state.entries[x.date] = {
+      entrada: x.next.tipo ? null : x.next.entrada,
+      saidaAlmoco: x.next.tipo ? null : x.next.saidaAlmoco,
+      voltaAlmoco: x.next.tipo ? null : x.next.voltaAlmoco,
+      saida: x.next.tipo ? null : x.next.saida,
+      obs: prev.obs || null,
+      tipo: x.next.tipo || null,
+      attachMeta: prev.attachMeta || null,
+      fotos: prev.fotos || {},
+    };
+  });
+  renderAll();
+  await persist();
+  importOverlay.classList.remove('show');
+  showStatus('analyzeStatus','ok', `${chosen.length} dia${chosen.length > 1 ? 's' : ''} importado${chosen.length > 1 ? 's' : ''} da folha de ponto.`);
+});
 
 // ---------- minha conta ----------
 const accountOverlay = document.getElementById('accountOverlay');

@@ -1,6 +1,17 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/landing.html" },
-    { "source": "/app", "destination": "/meu-ponto.html" }
-  ]
+    {
+      "source": "/",
+      "destination": "/landing.html"
+    },
+    {
+      "source": "/app",
+      "destination": "/meu-ponto.html"
+    }
+  ],
+  "functions": {
+    "api/ler-folha.js": {
+      "maxDuration": 60
+    }
+  }
 }
