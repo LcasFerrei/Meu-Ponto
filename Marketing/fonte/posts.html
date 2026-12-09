@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Posts Instagram — Meu Banco de Horas</title>
+<!-- Abra com #p1 ... #p6 para ver um post só (é assim que os PNGs são gerados). Sem # mostra todos. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brand:#1F4FD6; --brand-2:#2459E0; --navy:#0B3D91; --deep:#0A1F4D; --ink:#0E1A33; --muted:#5B6782;
+    --bg:#F3F5FA; --line:#DDE3EF; --pos:#12A150; --pos-bg:#E3F6EA; --neg:#E5484D; --red:#FF5A64; --amber:#F5A524;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:#666;font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:var(--ink);}
+  .post{width:1080px;height:1350px;position:relative;overflow:hidden;margin:0 auto 40px;padding:72px 84px 0;display:flex;flex-direction:column;}
+  body.single{background:none;}
+  body.single .post{display:none;margin:0;}
+  body.single .post.on{display:flex;}
+
+  /* fundos */
+  .light{background:var(--bg);}
+  .light::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(14,26,51,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(14,26,51,.045) 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(ellipse at 70% 30%,#000 30%,transparent 75%);}
+  .blue{background:linear-gradient(150deg,#2D63EA 0%,#1F4FD6 40%,#0B3D91 100%);color:#fff;}
+  .navy{background:radial-gradient(circle at 85% 10%,#1C3F8F 0%,#0A1F4D 55%,#071636 100%);color:#fff;}
+  .ring{position:absolute;border-radius:50%;border:70px solid rgba(255,255,255,.06);}
+  .post > *{position:relative;}
+  .post > .ring{position:absolute;}
+
+  /* topo */
+  .top{display:flex;align-items:center;justify-content:space-between;}
+  .logo{display:flex;align-items:center;gap:16px;font-weight:800;font-size:34px;letter-spacing:-.02em;}
+  .logo svg{width:62px;height:62px;border-radius:17px;box-shadow:0 10px 24px -10px rgba(11,61,145,.7);}
+  .tag{font-size:24px;font-weight:700;padding:12px 24px;border-radius:99px;background:#fff;color:var(--brand);border:2px solid var(--line);}
+  .blue .tag,.navy .tag{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.22);}
+
+  /* texto */
+  .kicker{font-size:28px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.12em;margin:70px 0 0;}
+  .blue .kicker,.navy .kicker{color:#9CC0FF;}
+  h1{font-size:88px;line-height:1.03;letter-spacing:-.045em;font-weight:900;margin:52px 0 0;}
+  h1 .hl{color:var(--brand-2);}
+  .blue h1 .hl,.navy h1 .hl{color:#9CC0FF;}
+  .sub{font-size:33px;line-height:1.4;color:var(--muted);margin:24px 0 0;font-weight:500;max-width:860px;}
+  .blue .sub,.navy .sub{color:rgba(255,255,255,.82);}
+
+  /* rodapé / CTA */
+  .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 0 64px;}
+  .cta{display:inline-flex;align-items:center;gap:16px;height:96px;padding:0 44px;border-radius:24px;background:var(--brand);color:#fff;font-size:36px;font-weight:800;letter-spacing:-.01em;box-shadow:0 20px 40px -18px rgba(31,79,214,.9);}
+  .cta svg{width:36px;height:36px;}
+  .blue .cta,.navy .cta{background:#fff;color:var(--brand);box-shadow:0 20px 40px -18px rgba(0,0,0,.5);}
+  .bio{font-size:28px;font-weight:600;color:var(--muted);text-align:right;line-height:1.35;}
+  .bio b{color:var(--ink);display:block;font-size:30px;}
+  .blue .bio,.navy .bio{color:rgba(255,255,255,.75);}
+  .blue .bio b,.navy .bio b{color:#fff;}
+  .fine{font-size:22px;color:rgba(255,255,255,.6);margin:-44px 0 40px;}
+  .light .fine{color:var(--muted);}
+
+  .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+
+  /* P1: cartão do saldo */
+  .phone{margin:44px auto 0;width:820px;background:#fff;border-radius:44px;padding:30px;box-shadow:0 50px 90px -40px rgba(11,31,77,.55),0 0 0 2px var(--line);}
+  .bank{border-radius:30px;padding:34px 38px;background:linear-gradient(150deg,#2D63EA,#0B3D91);color:#fff;position:relative;overflow:hidden;}
+  .bank small{font-size:24px;opacity:.85;font-weight:600;}
+  .bank .val{font-size:84px;font-weight:900;letter-spacing:-.04em;line-height:1.1;margin-top:6px;}
+  .bars{display:flex;gap:12px;align-items:flex-end;height:56px;margin-top:18px;}
+  .bars i{flex:1;background:rgba(255,255,255,.22);border-radius:8px 8px 3px 3px;}
+  .row{display:flex;align-items:center;gap:22px;padding:18px 10px;border-bottom:2px solid #EEF1F7;font-size:30px;font-weight:700;}
+  .row:last-child{border-bottom:none;}
+  .row .di{width:62px;height:62px;border-radius:16px;background:#EAF0FE;color:var(--brand);display:flex;align-items:center;justify-content:center;}
+  .row .di svg{width:32px;height:32px;}
+  .row span small{display:block;font-size:22px;color:var(--muted);font-weight:500;}
+  .row .t{margin-left:auto;font-variant-numeric:tabular-nums;font-size:36px;}
+  .row.pend .t{color:#B8C1D6;}
+  .chip{position:absolute;display:flex;align-items:center;gap:16px;background:#fff;color:var(--ink);border-radius:24px;padding:20px 28px;font-size:26px;font-weight:700;box-shadow:0 30px 60px -24px rgba(11,31,77,.55);}
+  .chip small{display:block;font-size:21px;color:var(--muted);font-weight:500;}
+  .chip .ok{width:56px;height:56px;border-radius:16px;background:var(--pos-bg);color:var(--pos);display:flex;align-items:center;justify-content:center;}
+  .chip .ok svg{width:30px;height:30px;}
+
+  /* P2: comprovante */
+  .scan{flex:1;display:flex;align-items:center;justify-content:center;position:relative;margin-top:10px;}
+  .receipt{width:470px;background:#FBFBF7;color:#2A2A2A;border-radius:10px;padding:40px 36px;font-family:'Consolas','Courier New',monospace;font-size:24px;line-height:1.55;transform:rotate(-5deg);box-shadow:0 50px 80px -30px rgba(0,0,0,.6);}
+  .receipt .c{text-align:center;}
+  .receipt hr{border:none;border-top:3px dashed #BDBDB4;margin:18px 0;}
+  .receipt .big{font-size:58px;font-weight:700;text-align:center;letter-spacing:.04em;margin:8px 0;}
+  .receipt .mark{background:rgba(255,90,100,.18);outline:4px solid var(--red);border-radius:8px;padding:0 10px;}
+  .scanline{position:absolute;left:50%;top:44%;width:560px;height:6px;margin-left:-280px;background:linear-gradient(90deg,transparent,#9CC0FF,transparent);box-shadow:0 0 30px 6px rgba(156,192,255,.6);transform:rotate(-5deg);}
+
+  /* P3: regra CLT */
+  .rules{display:grid;gap:18px;margin-top:40px;}
+  .rule{display:flex;gap:28px;align-items:center;background:#fff;border-radius:28px;padding:24px 30px;box-shadow:0 0 0 2px var(--line),0 24px 50px -36px rgba(11,31,77,.5);}
+  .rule .n{width:104px;height:104px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:48px;letter-spacing:-.03em;flex-shrink:0;}
+  .rule .n small{font-size:20px;font-weight:700;letter-spacing:0;margin-top:-4px;}
+  .rule .n.g{background:var(--pos-bg);color:var(--pos);}
+  .rule .n.b{background:#EAF0FE;color:var(--brand);}
+  .rule .n.r{background:#FDECEC;color:var(--neg);}
+  .rule b{font-size:36px;letter-spacing:-.02em;display:block;}
+  .rule p{margin:6px 0 0;font-size:27px;color:var(--muted);line-height:1.4;}
+  .law{margin-top:22px;font-size:24px;color:var(--muted);}
+  .law b{color:var(--ink);}
+
+  /* P4: empregador checklist */
+  .checks{display:grid;gap:24px;margin-top:44px;}
+  .check{display:flex;gap:26px;align-items:center;font-size:36px;font-weight:700;letter-spacing:-.01em;}
+  .check .ok{width:72px;height:72px;border-radius:20px;background:rgba(156,192,255,.16);color:#9CC0FF;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .check .ok svg{width:38px;height:38px;}
+  .check small{display:block;font-size:26px;color:rgba(255,255,255,.66);font-weight:500;margin-top:4px;}
+
+  /* P5: antes x depois */
+  .vs{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:48px;}
+  .col{border-radius:30px;padding:36px 34px;}
+  .col h3{margin:0 0 22px;font-size:32px;letter-spacing:-.02em;display:flex;align-items:center;gap:14px;}
+  .col ul{list-style:none;margin:0;padding:0;display:grid;gap:22px;}
+  .col li{display:flex;gap:16px;font-size:28px;line-height:1.35;font-weight:600;}
+  .col li svg{width:34px;height:34px;flex-shrink:0;margin-top:2px;}
+  .col.bad{background:#fff;box-shadow:0 0 0 2px var(--line);color:var(--muted);}
+  .col.bad h3{color:var(--ink);}
+  .col.bad li svg{color:var(--neg);}
+  .col.good{background:linear-gradient(150deg,#2D63EA,#0B3D91);color:#fff;box-shadow:0 40px 70px -36px rgba(11,61,145,.8);}
+  .col.good li svg{color:#9CC0FF;}
+
+  /* P6: preço */
+  .price{margin-top:36px;display:flex;align-items:flex-end;gap:14px;}
+  .price .cur{font-size:56px;font-weight:800;margin-bottom:34px;}
+  .price .amt{font-size:210px;font-weight:900;letter-spacing:-.06em;line-height:.9;}
+  .price .per{font-size:48px;font-weight:700;opacity:.8;margin-bottom:34px;}
+  .trial{display:inline-flex;align-items:center;gap:14px;margin-top:34px;background:#fff;color:var(--brand);font-size:36px;font-weight:800;padding:18px 32px;border-radius:99px;align-self:flex-start;}
+  .trial svg{width:36px;height:36px;}
+  .feats{display:grid;grid-template-columns:1fr 1fr;gap:20px 30px;margin-top:40px;margin-bottom:40px;}
+  .feats div{display:flex;gap:14px;align-items:center;font-size:29px;font-weight:600;}
+  .feats svg{width:34px;height:34px;color:#9CC0FF;flex-shrink:0;}
+  /* ajustes de respiro */
+  #p4 h1{font-size:96px;margin-top:70px;}
+  #p4 .sub{margin-top:30px;}
+  #p4 .checks{gap:40px;margin-top:80px;}
+  #p4 .check{font-size:38px;}
+  #p4 .check .ok{width:84px;height:84px;border-radius:24px;}
+  #p6 h1{font-size:96px;margin-top:70px;}
+  #p6 .price{margin-top:60px;}
+  #p6 .price .amt{font-size:250px;}
+  #p6 .trial{margin-top:40px;}
+  #p6 .feats{margin-top:70px;gap:30px 30px;}
+  #p6 .feats div{font-size:31px;}
+
+  /* ---------- posts 7–12 ---------- */
+  .card{background:#fff;color:var(--ink);border-radius:36px;padding:34px 36px;box-shadow:0 0 0 2px var(--line),0 40px 80px -40px rgba(11,31,77,.55);}
+  .blue .card,.navy .card{box-shadow:0 40px 80px -30px rgba(0,0,0,.55);}
+  .card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+  .card-h b{font-size:34px;letter-spacing:-.02em;}
+  .card-h small{font-size:24px;color:var(--muted);font-weight:600;}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .field{border:2px solid var(--line);border-radius:18px;padding:14px 20px;}
+  .field small{display:block;font-size:21px;color:var(--muted);font-weight:600;}
+  .field b{font-size:38px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+  .field.edit{border-color:var(--brand);background:#EEF3FF;box-shadow:0 0 0 6px rgba(31,79,214,.12);}
+  .field.edit b{color:var(--brand);}
+  .pills{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;}
+  .pill{font-size:24px;font-weight:700;padding:12px 22px;border-radius:99px;border:2px solid var(--line);color:var(--muted);}
+  .pill.on{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .attach{display:flex;align-items:center;gap:16px;margin-top:22px;padding:16px 20px;border-radius:18px;background:var(--pos-bg);color:#0B7A3B;font-size:25px;font-weight:700;}
+  .attach svg{width:32px;height:32px;}
+  .days .d{display:flex;align-items:center;gap:20px;padding:15px 0;border-bottom:2px solid #EEF1F7;font-size:28px;font-weight:600;}
+  .days .d .w{width:92px;color:var(--muted);font-weight:700;font-size:24px;}
+  .days .d .v{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;font-size:30px;}
+  .days .d .v.p{color:var(--pos);} .days .d .v.n{color:var(--neg);} .days .d .v.z{color:#9AA5BD;}
+  .days .tot{display:flex;align-items:center;justify-content:space-between;padding-top:20px;font-size:30px;font-weight:800;}
+  .days .tot span:last-child{font-size:50px;color:var(--pos);letter-spacing:-.03em;}
+  .signs{display:grid;gap:24px;margin-top:56px;}
+  .sign{display:flex;gap:26px;align-items:flex-start;}
+  .sign .num{width:84px;height:84px;border-radius:24px;flex-shrink:0;background:rgba(255,90,100,.16);color:#FF8A92;font-size:44px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+  .sign b{font-size:38px;letter-spacing:-.02em;display:block;line-height:1.2;}
+  .sign small{display:block;font-size:27px;color:rgba(255,255,255,.66);font-weight:500;margin-top:6px;line-height:1.35;}
+  .answer{margin-top:48px;padding:28px 32px;border-radius:26px;background:rgba(156,192,255,.12);border:2px solid rgba(156,192,255,.25);font-size:30px;line-height:1.4;font-weight:600;}
+  .answer b{color:#9CC0FF;}
+  .home{margin:50px auto 0;width:640px;border-radius:56px;padding:46px 40px 40px;background:linear-gradient(160deg,#5B86F0,#20389B);box-shadow:0 50px 90px -40px rgba(0,0,0,.65),0 0 0 10px rgba(255,255,255,.12);}
+  .home .clock{text-align:center;color:#fff;font-size:92px;font-weight:300;letter-spacing:-.03em;line-height:1;}
+  .home .date{text-align:center;color:rgba(255,255,255,.8);font-size:24px;margin:6px 0 36px;font-weight:500;}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:30px 22px;}
+  .app{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:19px;color:rgba(255,255,255,.85);font-weight:600;}
+  .app i{width:112px;height:112px;border-radius:28px;background:rgba(255,255,255,.22);display:block;}
+  .app.me svg{width:112px;height:112px;border-radius:28px;box-shadow:0 0 0 6px #fff,0 18px 40px -10px rgba(0,0,0,.6);}
+  .app.me{color:#fff;font-weight:800;}
+  .steps{display:grid;gap:22px;margin-top:56px;}
+  .step{display:flex;gap:30px;align-items:center;background:#fff;border-radius:30px;padding:30px 34px;box-shadow:0 0 0 2px var(--line),0 30px 60px -40px rgba(11,31,77,.5);}
+  .step .k{width:110px;height:110px;border-radius:30px;flex-shrink:0;background:linear-gradient(150deg,#2D63EA,#0B3D91);color:#fff;font-size:58px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 30px -14px rgba(11,61,145,.8);}
+  .step b{font-size:40px;letter-spacing:-.02em;display:block;}
+  .step p{margin:6px 0 0;font-size:28px;color:var(--muted);line-height:1.4;}
+  #p9 h1{font-size:80px;}
+  #p9 .rule{padding:22px 30px;}
+  #p12 .steps{gap:28px;margin-top:60px;}
+  #p12 .step{padding:36px 36px;}
+  #p12 h1{font-size:88px;margin-top:80px;white-space:nowrap;}
+  #p12 .sub{margin-top:30px;}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2459E0"/><stop offset="1" stop-color="#0B3D91"/></linearGradient>
+    <symbol id="logo" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="url(#lg)"/><circle cx="20" cy="20" r="11.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M20 20l6-6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M20 20l-5-3.6" stroke="#FF5A64" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="1.9" fill="#fff"/></symbol>
+    <symbol id="logo-w" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#fff" fill-opacity=".16"/><circle cx="20" cy="20" r="11.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M20 20l6-6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M20 20l-5-3.6" stroke="#FF5A64" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="1.9" fill="#fff"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-in" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></symbol>
+    <symbol id="i-fork" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></symbol>
+  </defs>
+</svg>
+
+<!-- 1 · FUNCIONÁRIOS · saldo -->
+<section class="post light" id="p1">
+  <div class="top"><div class="logo"><svg><use href="#logo"/></svg>Meu Banco de Horas</div><span class="tag">Para quem bate ponto</span></div>
+  <h1>Quantas horas você tem <span class="hl">no banco?</span></h1>
+  <p class="sub">Se a resposta é “não sei”, alguém está fazendo essa conta por você.</p>
+  <div class="phone">
+    <div class="bank"><small>Banco de horas acumulado</small><div class="val">+24h13min</div>
+      <div class="bars"><i style="height:30%"></i><i style="height:45%"></i><i style="height:28%"></i><i style="height:62%"></i><i style="height:50%"></i><i style="height:80%"></i><i style="height:66%"></i><i style="height:100%"></i></div></div>
+    <div class="row"><span class="di"><svg class="ic"><use href="#i-in"/></svg></span><span>Entrada<small>Hoje</small></span><span class="t">07:58</span></div>
+    <div class="row"><span class="di"><svg class="ic"><use href="#i-fork"/></svg></span><span>Saída almoço<small>Intervalo</small></span><span class="t">12:02</span></div>
+    <div class="row pend"><span class="di"><svg class="ic"><use href="#i-bag"/></svg></span><span>Volta almoço<small>Próxima batida</small></span><span class="t">--:--</span></div>
+  </div>
+  <div class="chip" style="right:40px;top:740px"><span class="ok"><svg class="ic"><use href="#i-check"/></svg></span><span>Batida registrada<small>Saldo atualizado na hora</small></span></div>
+  <div class="foot"><span class="cta">Teste 7 dias grátis<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Link na bio</b>sem cartão</span></div>
+</section>
+
+<!-- 2 · FUNCIONÁRIOS · foto + IA -->
+<section class="post blue" id="p2">
+  <div class="ring" style="width:900px;height:900px;right:-380px;top:-300px"></div>
+  <div class="top"><div class="logo"><svg><use href="#logo-w"/></svg>Meu Banco de Horas</div><span class="tag">Para quem bate ponto</span></div>
+  <h1>Bateu o ponto?<br><span class="hl">Tira uma foto.</span></h1>
+  <p class="sub">A IA lê o horário do comprovante e guarda a foto como prova. Sem caderninho, sem planilha.</p>
+  <div class="scan">
+    <div class="receipt">
+      <div class="c"><b>COMPROVANTE DE REGISTRO</b><br>DE PONTO DO TRABALHADOR</div>
+      <hr>
+      NSR: 000184327<br>DATA: 09/12/2026
+      <div class="big"><span class="mark">07:58</span></div>
+      <hr>
+      <div class="c">REP-P · 0001</div>
+    </div>
+    <div class="scanline"></div>
+    <div class="chip" style="right:-10px;top:70px"><span class="ok" style="background:#EAF0FE;color:#1F4FD6"><svg class="ic"><use href="#i-spark"/></svg></span><span>IA leu o horário<small>Comprovante · 07:58</small></span></div>
+    <div class="chip" style="left:-10px;bottom:70px"><span class="ok"><svg class="ic"><use href="#i-camera"/></svg></span><span>Foto salva na nuvem<small>Prova de cada batida</small></span></div>
+  </div>
+  <div class="foot"><span class="cta">Teste 7 dias grátis<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Link na bio</b>sem cartão</span></div>
+</section>
+
+<!-- 3 · FUNCIONÁRIOS · regra de tolerância da CLT -->
+<section class="post light" id="p3">
+  <div class="top"><div class="logo"><svg><use href="#logo"/></svg>Meu Banco de Horas</div><span class="tag">Você sabia?</span></div>
+  <h1>Atrasou 5 minutos? <span class="hl">Não é desconto.</span></h1>
+  <p class="sub">A CLT tolera pequenas variações no registro de ponto. Veja a regra:</p>
+  <div class="rules">
+    <div class="rule"><span class="n g">5<small>min</small></span><div><b>Por marcação</b><p>Variações de até 5 minutos em cada batida não contam.</p></div></div>
+    <div class="rule"><span class="n b">10<small>min</small></span><div><b>Por dia, no total</b><p>Somadas, as variações do dia podem chegar a 10 minutos.</p></div></div>
+    <div class="rule"><span class="n r">+10</span><div><b>Passou do limite?</b><p>Aí conta o tempo todo, como extra ou como atraso.</p></div></div>
+  </div>
+  <p class="law"><b>CLT, art. 58, §1º</b> e Súmula 366 do TST. O Meu Banco de Horas aplica essa regra sozinho no seu saldo.</p>
+  <div class="foot"><span class="cta">Teste 7 dias grátis<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Salve este post</b>e mande pro colega</span></div>
+</section>
+
+<!-- 4 · EMPREGADORES · fechamento do mês -->
+<section class="post navy" id="p4">
+  <div class="ring" style="width:800px;height:800px;left:-420px;bottom:-260px"></div>
+  <div class="top"><div class="logo"><svg><use href="#logo-w"/></svg>Meu Banco de Horas</div><span class="tag">Para empregadores e RH</span></div>
+  <h1>Fechamento do mês <span class="hl">sem discussão</span> de banco de horas.</h1>
+  <p class="sub">Quando cada funcionário acompanha o próprio saldo, a dúvida aparece no dia, e não no holerite.</p>
+  <div class="checks">
+    <div class="check"><span class="ok"><svg class="ic"><use href="#i-camera"/></svg></span><span>Cada batida com foto do comprovante<small>Menos “eu bati, sim” sem prova</small></span></div>
+    <div class="check"><span class="ok"><svg class="ic"><use href="#i-check"/></svg></span><span>Saldo com a tolerância da CLT<small>A mesma regra que o RH usa</small></span></div>
+    <div class="check"><span class="ok"><svg class="ic"><use href="#i-out"/></svg></span><span>Relatório em PDF e planilha<small>Pronto para conferir com o RH</small></span></div>
+  </div>
+  <div class="foot"><span class="cta">Indique para sua equipe<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Link na bio</b>7 dias grátis</span></div>
+  <p class="fine">Controle pessoal do funcionário. Não substitui o registro de ponto oficial da empresa.</p>
+</section>
+
+<!-- 5 · EMPREGADORES · antes x depois -->
+<section class="post light" id="p5">
+  <div class="top"><div class="logo"><svg><use href="#logo"/></svg>Meu Banco de Horas</div><span class="tag">Para empregadores e RH</span></div>
+  <h1>Equipe que entende o próprio saldo <span class="hl">reclama menos.</span></h1>
+  <div class="vs">
+    <div class="col bad"><h3>Sem controle</h3><ul>
+      <li><svg class="ic"><use href="#i-x"/></svg>Horário anotado no caderno, quando lembra</li>
+      <li><svg class="ic"><use href="#i-x"/></svg>Dúvida só aparece no holerite</li>
+      <li><svg class="ic"><use href="#i-x"/></svg>RH recalculando saldo na mão</li>
+      <li><svg class="ic"><use href="#i-x"/></svg>Desconfiança dos dois lados</li></ul></div>
+    <div class="col good"><h3>Com o app</h3><ul>
+      <li><svg class="ic"><use href="#i-check"/></svg>Batida registrada com foto</li>
+      <li><svg class="ic"><use href="#i-check"/></svg>Saldo atualizado na hora</li>
+      <li><svg class="ic"><use href="#i-check"/></svg>Relatório pronto para conferir</li>
+      <li><svg class="ic"><use href="#i-check"/></svg>Conversa com números na mão</li></ul></div>
+  </div>
+  <div class="foot"><span class="cta">Indique para sua equipe<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Link na bio</b>7 dias grátis</span></div>
+  <p class="fine">Controle pessoal do funcionário. Não substitui o registro de ponto oficial da empresa.</p>
+</section>
+
+<!-- 6 · TODOS · preço -->
+<section class="post blue" id="p6">
+  <div class="ring" style="width:1000px;height:1000px;right:-460px;bottom:-380px"></div>
+  <div class="top"><div class="logo"><svg><use href="#logo-w"/></svg>Meu Banco de Horas</div><span class="tag">Um plano, tudo incluído</span></div>
+  <h1>Menos que um <span class="hl">lanche</span> por mês.</h1>
+  <div class="price"><span class="cur">R$</span><span class="amt">14,99</span><span class="per">/mês</span></div>
+  <span class="trial"><svg class="ic"><use href="#i-gift"/></svg>7 dias grátis, sem cartão</span>
+  <div class="feats">
+    <div><svg class="ic"><use href="#i-check"/></svg>Ponto com foto e IA</div>
+    <div><svg class="ic"><use href="#i-check"/></svg>Banco de horas na hora</div>
+    <div><svg class="ic"><use href="#i-check"/></svg>Tolerância da CLT</div>
+    <div><svg class="ic"><use href="#i-check"/></svg>Férias e folgas</div>
+    <div><svg class="ic"><use href="#i-check"/></svg>Relatório PDF e planilha</div>
+    <div><svg class="ic"><use href="#i-check"/></svg>Cancele quando quiser</div>
+  </div>
+  <div class="foot"><span class="cta">Começar grátis<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Link na bio</b>celular e computador</span></div>
+</section>
+
+
+<!-- 7 · FUNCIONÁRIOS · corrigir o dia -->
+<section class="post light" id="p7">
+  <div class="top"><div class="logo"><svg><use href="#logo"/></svg>Meu Banco de Horas</div><span class="tag">Para quem bate ponto</span></div>
+  <h1>Esqueceu de bater o ponto? <span class="hl">Corrige em segundos.</span></h1>
+  <p class="sub">Ajuste o horário, marque atestado, licença ou folga e anexe o documento.</p>
+  <div class="card" style="margin-top:44px">
+    <div class="card-h"><b>Corrigir o dia</b><small>Ter, 09/12</small></div>
+    <div class="fields">
+      <div class="field"><small>Entrada</small><b>08:00</b></div>
+      <div class="field"><small>Saída almoço</small><b>12:00</b></div>
+      <div class="field"><small>Volta almoço</small><b>13:00</b></div>
+      <div class="field edit"><small>Saída · corrigido</small><b>17:48</b></div>
+    </div>
+    <div class="pills"><span class="pill">Normal</span><span class="pill on">Atestado</span><span class="pill">Licença</span><span class="pill">Folga</span></div>
+    <div class="attach"><svg class="ic"><use href="#i-check"/></svg>atestado-medico.pdf anexado</div>
+  </div>
+  <div class="foot"><span class="cta">Teste 7 dias grátis<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Link na bio</b>sem cartão</span></div>
+</section>
+
+<!-- 8 · FUNCIONÁRIOS · conferir o mês -->
+<section class="post blue" id="p8">
+  <div class="ring" style="width:900px;height:900px;left:-470px;top:-330px"></div>
+  <div class="top"><div class="logo"><svg><use href="#logo-w"/></svg>Meu Banco de Horas</div><span class="tag">Para quem bate ponto</span></div>
+  <h1>Fim do mês? <span class="hl">Confira antes do holerite.</span></h1>
+  <p class="sub">Veja dia a dia o que virou crédito e o que virou débito no seu banco de horas.</p>
+  <div class="card days" style="margin-top:56px">
+    <div class="card-h"><b>Dezembro</b><small>1ª semana · jornada 8h48</small></div>
+    <div class="d"><span class="w">Seg 01</span>08:00 – 17:58<span class="v p">+10min</span></div>
+    <div class="d"><span class="w">Ter 02</span>07:56 – 17:50<span class="v z">tolerância</span></div>
+    <div class="d"><span class="w">Qua 03</span>08:02 – 19:30<span class="v p">+40min</span></div>
+    <div class="d"><span class="w">Qui 04</span>08:20 – 17:48<span class="v n">−20min</span></div>
+    <div class="d"><span class="w">Sex 05</span>08:00 – 19:00<span class="v p">+1h12min</span></div>
+    <div class="tot"><span>Saldo da semana</span><span>+1h42min</span></div>
+  </div>
+  <div class="foot"><span class="cta">Teste 7 dias grátis<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Link na bio</b>sem cartão</span></div>
+</section>
+
+<!-- 9 · FUNCIONÁRIOS · prazos do banco de horas (CLT art. 59) -->
+<section class="post light" id="p9">
+  <div class="top"><div class="logo"><svg><use href="#logo"/></svg>Meu Banco de Horas</div><span class="tag">Você sabia?</span></div>
+  <h1>Banco de horas tem <span class="hl">prazo</span> para compensar.</h1>
+  <p class="sub">O prazo depende de como o banco foi combinado com a empresa:</p>
+  <div class="rules" style="margin-top:40px">
+    <div class="rule"><span class="n g">1<small>mês</small></span><div><b>Acordo individual</b><p>Mesmo que só combinado de boca: compensa dentro do mesmo mês.</p></div></div>
+    <div class="rule"><span class="n b">6<small>meses</small></span><div><b>Acordo individual escrito</b><p>Assinado por você e pela empresa.</p></div></div>
+    <div class="rule"><span class="n r">1<small>ano</small></span><div><b>Acordo ou convenção coletiva</b><p>Negociado com o sindicato da categoria.</p></div></div>
+  </div>
+  <p class="law"><b>CLT, art. 59.</b> Não compensou no prazo? As horas devem ser pagas como extras. Saber o seu saldo é o primeiro passo.</p>
+  <div class="foot"><span class="cta">Teste 7 dias grátis<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Salve este post</b>e mande pro colega</span></div>
+</section>
+
+<!-- 10 · EMPREGADORES · sinais de alerta -->
+<section class="post navy" id="p10">
+  <div class="ring" style="width:820px;height:820px;right:-430px;bottom:-200px"></div>
+  <div class="top"><div class="logo"><svg><use href="#logo-w"/></svg>Meu Banco de Horas</div><span class="tag">Para empregadores e RH</span></div>
+  <h1>3 sinais de que o banco de horas da equipe <span class="hl">pede atenção.</span></h1>
+  <div class="signs">
+    <div class="sign"><span class="num">1</span><div><b>Todo mês alguém contesta o saldo</b><small>E a conversa vira “minha palavra contra a sua”.</small></div></div>
+    <div class="sign"><span class="num">2</span><div><b>Ninguém sabe o saldo antes do fechamento</b><small>A surpresa só aparece no holerite.</small></div></div>
+    <div class="sign"><span class="num">3</span><div><b>Comprovantes perdidos ou ilegíveis</b><small>Sem prova, sobra desconfiança dos dois lados.</small></div></div>
+  </div>
+  <div class="answer">A saída começa com <b>transparência</b>: cada funcionário acompanhando o próprio saldo, com foto de cada batida.</div>
+  <div class="foot"><span class="cta">Indique para sua equipe<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Link na bio</b>7 dias grátis</span></div>
+  <p class="fine">Controle pessoal do funcionário. Não substitui o registro de ponto oficial da empresa.</p>
+</section>
+
+<!-- 11 · FUNCIONÁRIOS · funciona como app -->
+<section class="post blue" id="p11">
+  <div class="ring" style="width:900px;height:900px;right:-420px;top:-360px"></div>
+  <div class="top"><div class="logo"><svg><use href="#logo-w"/></svg>Meu Banco de Horas</div><span class="tag">Celular e computador</span></div>
+  <h1>Funciona como app. <span class="hl">Sem baixar nada.</span></h1>
+  <p class="sub">Adicione à tela inicial do celular e abra com um toque, em tela cheia.</p>
+  <div class="home">
+    <div class="clock">07:58</div><div class="date">terça-feira, 9 de dezembro</div>
+    <div class="grid">
+      <span class="app"><i></i>Câmera</span><span class="app"><i></i>Fotos</span><span class="app"><i></i>Agenda</span><span class="app"><i></i>Notas</span>
+      <span class="app"><i></i>Mapas</span><span class="app me"><svg><use href="#logo"/></svg>Banco de Horas</span><span class="app"><i></i>Clima</span><span class="app"><i></i>Ajustes</span>
+    </div>
+  </div>
+  <div class="foot"><span class="cta">Teste 7 dias grátis<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Link na bio</b>Android e iPhone</span></div>
+</section>
+
+<!-- 12 · TODOS · como começar -->
+<section class="post light" id="p12">
+  <div class="top"><div class="logo"><svg><use href="#logo"/></svg>Meu Banco de Horas</div><span class="tag">Comece hoje</span></div>
+  <h1>Comece em <span class="hl">3 passos.</span></h1>
+  <p class="sub">Em menos de dois minutos o seu banco de horas já está rodando.</p>
+  <div class="steps">
+    <div class="step"><span class="k">1</span><div><b>Crie sua conta</b><p>7 dias grátis, sem cadastrar cartão.</p></div></div>
+    <div class="step"><span class="k">2</span><div><b>Configure sua jornada</b><p>Dias de trabalho, entrada, saída e almoço.</p></div></div>
+    <div class="step"><span class="k">3</span><div><b>Bata o ponto</b><p>Com um toque ou com a foto do comprovante.</p></div></div>
+  </div>
+  <div class="foot"><span class="cta">Criar conta grátis<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Link na bio</b>celular e computador</span></div>
+</section>
+
+<script>
+  const id = location.hash.slice(1);
+  if(id){ document.body.classList.add('single'); const el = document.getElementById(id); if(el) el.classList.add('on'); }
+</script>
+</body>
+</html>
