@@ -1,6 +1,35 @@
-// Vercel serverless function: lê a foto da batida usando a API do Gemini
-// (tier gratuito). A chave nunca deve ir pro código do navegador — configure
-// GEMINI_API_KEY nas Environment Variables do projeto no dashboard do Vercel.
+// Vercel serverless function: lê a foto do comprovante de UMA batida com o Gemini.
+// A chave fica só no servidor (GEMINI_API_KEY nas Environment Variables da Vercel).
+//
+// Corpo: { tipo: 'entrada' | 'saidaAlmoco' | 'voltaAlmoco' | 'saida', mimeType, imageBase64 }
+// Resposta: { text } — o JSON {"data","horario"} devolvido pela IA.
+//
+// A pergunta para a IA é montada AQUI, a partir do tipo da batida: o navegador não manda
+// texto livre, para ninguém usar a chave como um chat de uso geral.
+
+import { autorizarIa } from './_acesso-ia.js';
+
+const LABELS = { entrada: 'Entrada', saidaAlmoco: 'Saída almoço', voltaAlmoco: 'Volta almoço', saida: 'Saída' };
+const MIME_OK = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']);
+const MAX_BASE64 = 4_000_000; // ~3 MB de imagem; o app já comprime antes de enviar
+
+function buildPrompt(label) {
+  return `Você está vendo a foto de um comprovante de registro de ponto, referente a uma única batida do tipo "${label}".
+O comprovante pode ser:
+(a) uma folha manuscrita, ou
+(b) um comprovante impresso de relógio ponto eletrônico (REP), tipo cupom térmico, com linhas como "CNPJ", "PIS", "NSR". A data e a hora da batida aparecem logo depois de uma única letra maiúscula isolada (a letra varia conforme o modelo do relógio — pode ser "D", "A", "V", entre outras), no formato "[LETRA] DD/MM/AA HH:MM" (ex: "D 16/07/26 07:02" ou "A 21/07/26 06:56" significam, respectivamente, dia 16/07/2026 às 07:02 e dia 21/07/2026 às 06:56). Essa letra e a data/hora podem estar na própria linha do PIS (ex: "PIS 020208058855 A 21/07/26 06:56") ou em uma linha separada. Ignore nome, CNPJ, PIS, NSR e códigos hash — o que importa é só a data e a hora que vêm logo após essa letra isolada.
+
+Se houver mais de um comprovante/batida visível na mesma foto, escolha o que corresponde ao tipo pedido ("${label}"): batidas de entrada costumam ser mais cedo no dia, batidas de saída mais tarde.
+
+Extraia:
+- data (formato AAAA-MM-DD; se o ano vier com 2 dígitos, ex: "26", converta para 20XX, ex: 2026; se nenhuma data estiver visível, use null)
+- horario (o horário desta batida "${label}", formato HH:MM em 24h)
+
+Se estiver ilegível ou ausente, retorne null.
+Responda APENAS com um JSON válido, sem markdown, sem crases, sem texto antes ou depois. Formato exato:
+{"data":"AAAA-MM-DD ou null","horario":"HH:MM ou null"}`;
+}
+
 function extractGeminiText(data) {
   if (typeof data.output_text === 'string' && data.output_text) return data.output_text;
   if (Array.isArray(data.steps)) {
@@ -10,28 +39,7 @@ function extractGeminiText(data) {
     }
   }
   const part = data.candidates?.[0]?.content?.parts?.find(p => typeof p.text === 'string');
-  if (part) return part.text;
-  return '';
-}
-
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://swjswlooxolztpuziwln.supabase.co';
-const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || 'sb_publishable_ibV7XHO7F3XmnNgHmzNRkA_qhgzLHHR';
-
-// Só quem está logado e tem acesso (teste, assinatura ou vitalício) usa a leitura por IA.
-async function checkAccess(req) {
-  const auth = req.headers.authorization || '';
-  if (!auth.startsWith('Bearer ')) return { status: 401, error: 'Faça login de novo para ler a foto.' };
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/meu_acesso`, {
-    method: 'POST',
-    headers: { apikey: SUPABASE_KEY, Authorization: auth, 'Content-Type': 'application/json' },
-    body: '{}',
-  });
-  if (r.status === 401 || r.status === 403) return { status: 401, error: 'Sua sessão expirou. Faça login de novo.' };
-  if (r.ok) {
-    const acesso = await r.json();
-    if (acesso && acesso.tem === false) return { status: 402, error: 'Seu teste grátis terminou. Assine para continuar usando a leitura por foto.' };
-  }
-  return null;
+  return part ? part.text : '';
 }
 
 export default async function handler(req, res) {
@@ -40,7 +48,20 @@ export default async function handler(req, res) {
     return;
   }
 
-  const denied = await checkAccess(req);
+  const { tipo, mimeType, imageBase64 } = req.body || {};
+  const label = LABELS[tipo];
+  if (!label) {
+    res.status(400).json({ error: 'Tipo de batida inválido.' });
+    return;
+  }
+  if (typeof imageBase64 !== 'string' || !imageBase64 || imageBase64.length > MAX_BASE64) {
+    res.status(400).json({ error: 'Envie uma foto de até 3 MB.' });
+    return;
+  }
+  const mime = MIME_OK.has(mimeType) ? mimeType : 'image/jpeg';
+
+  // Só depois de validar o pedido, para um pedido inválido não gastar o limite do dia.
+  const denied = await autorizarIa(req, 'foto');
   if (denied) {
     res.status(denied.status).json({ error: denied.error });
     return;
@@ -48,42 +69,31 @@ export default async function handler(req, res) {
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    res.status(500).json({ error: 'GEMINI_API_KEY não configurada no servidor.' });
-    return;
-  }
-
-  const { mimeType, imageBase64, prompt } = req.body || {};
-  if (!imageBase64 || !prompt) {
-    res.status(400).json({ error: 'Faltam imageBase64 ou prompt no corpo da requisição.' });
+    res.status(500).json({ error: 'A leitura por IA ainda não foi configurada no servidor.' });
     return;
   }
 
   try {
     const geminiRes = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey,
-      },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({
         model: 'gemini-3.5-flash',
         input: [
-          { type: 'text', text: prompt },
-          { type: 'image', data: imageBase64, mime_type: mimeType || 'image/jpeg' },
+          { type: 'text', text: buildPrompt(label) },
+          { type: 'image', data: imageBase64, mime_type: mime },
         ],
       }),
     });
-
-    const data = await geminiRes.json();
+    const data = await geminiRes.json().catch(() => ({}));
     if (!geminiRes.ok) {
-      res.status(geminiRes.status).json({ error: data.error?.message || 'Erro na API do Gemini', details: data });
+      console.error('ler-ponto: Gemini respondeu', geminiRes.status, data.error && data.error.message);
+      res.status(502).json({ error: 'A leitura por IA falhou. Tente de novo ou digite o horário.' });
       return;
     }
-
-    const extractedText = extractGeminiText(data);
-    // Inclui a resposta bruta temporariamente para diagnóstico — remover depois de confirmar o formato.
-    res.status(200).json({ text: extractedText, raw: data });
+    res.status(200).json({ text: extractGeminiText(data) });
   } catch (err) {
-    res.status(500).json({ error: 'Falha ao chamar a API do Gemini', details: String(err) });
+    console.error('ler-ponto: falha ao chamar o Gemini', err);
+    res.status(502).json({ error: 'A leitura por IA falhou. Tente de novo ou digite o horário.' });
   }
 }

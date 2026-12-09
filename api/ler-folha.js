@@ -6,25 +6,10 @@
 //          imagens no navegador antes de enviar.
 //   text:  texto extraído do PDF, quando houver (ajuda a IA a não errar dígitos).
 
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://swjswlooxolztpuziwln.supabase.co';
-const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || 'sb_publishable_ibV7XHO7F3XmnNgHmzNRkA_qhgzLHHR';
-const MAX_PAGES = 8;
+import { autorizarIa } from './_acesso-ia.js';
 
-async function checkAccess(req) {
-  const auth = req.headers.authorization || '';
-  if (!auth.startsWith('Bearer ')) return { status: 401, error: 'Faça login de novo para importar a folha.' };
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/meu_acesso`, {
-    method: 'POST',
-    headers: { apikey: SUPABASE_KEY, Authorization: auth, 'Content-Type': 'application/json' },
-    body: '{}',
-  });
-  if (r.status === 401 || r.status === 403) return { status: 401, error: 'Sua sessão expirou. Faça login de novo.' };
-  if (r.ok) {
-    const acesso = await r.json();
-    if (acesso && acesso.tem === false) return { status: 402, error: 'Seu teste grátis terminou. Assine para importar folhas de ponto.' };
-  }
-  return null;
-}
+const MAX_PAGES = 8;
+const MIME_OK = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 const PROMPT = `Você vai ler uma FOLHA DE PONTO (também chamada de cartão de ponto, espelho de ponto ou relatório de frequência) de um funcionário brasileiro. Ela pode ter várias páginas e o layout muda de empresa para empresa e de sistema para sistema (New Ponto, Senior, TOTVS/Protheus, Secullum, Tangerino, Pontomais, Ahgora, planilhas, documentos escaneados ou fotografados etc.). Leia TODAS as páginas e TODAS as linhas de dias.
 
@@ -130,17 +115,6 @@ export default async function handler(req, res) {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
-  const denied = await checkAccess(req);
-  if (denied) {
-    res.status(denied.status).json({ error: denied.error });
-    return;
-  }
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    res.status(500).json({ error: 'GEMINI_API_KEY não configurada no servidor.' });
-    return;
-  }
-
   const { pages, text } = req.body || {};
   if (!Array.isArray(pages) || !pages.length) {
     res.status(400).json({ error: 'Envie ao menos uma página da folha de ponto.' });
@@ -150,6 +124,22 @@ export default async function handler(req, res) {
     res.status(400).json({ error: `Envie no máximo ${MAX_PAGES} páginas por vez.` });
     return;
   }
+  if (!pages.every((p) => p && typeof p.data === 'string' && p.data)) {
+    res.status(400).json({ error: 'Alguma página veio vazia. Tente enviar de novo.' });
+    return;
+  }
+
+  // Só depois de validar o pedido, para um pedido inválido não gastar o limite do dia.
+  const denied = await autorizarIa(req, 'folha');
+  if (denied) {
+    res.status(denied.status).json({ error: denied.error });
+    return;
+  }
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    res.status(500).json({ error: 'A leitura por IA ainda não foi configurada no servidor.' });
+    return;
+  }
 
   const input = [{ type: 'text', text: PROMPT }];
   if (typeof text === 'string' && text.trim()) {
@@ -157,7 +147,7 @@ export default async function handler(req, res) {
   }
   pages.forEach((p, i) => {
     input.push({ type: 'text', text: `Página ${i + 1}:` });
-    input.push({ type: 'image', data: p.data, mime_type: p.mimeType || 'image/jpeg' });
+    input.push({ type: 'image', data: p.data, mime_type: MIME_OK.has(p.mimeType) ? p.mimeType : 'image/jpeg' });
   });
 
   try {
@@ -166,9 +156,10 @@ export default async function handler(req, res) {
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({ model: 'gemini-3.5-flash', input }),
     });
-    const data = await geminiRes.json();
+    const data = await geminiRes.json().catch(() => ({}));
     if (!geminiRes.ok) {
-      res.status(502).json({ error: data.error?.message || 'Erro na API do Gemini' });
+      console.error('ler-folha: Gemini respondeu', geminiRes.status, data.error && data.error.message);
+      res.status(502).json({ error: 'A leitura por IA falhou. Tente de novo em instantes.' });
       return;
     }
     let parsed;
@@ -183,6 +174,7 @@ export default async function handler(req, res) {
     }
     res.status(200).json(parsed);
   } catch (err) {
-    res.status(500).json({ error: 'Falha ao chamar a API do Gemini.', details: String(err) });
+    console.error('ler-folha: falha ao chamar o Gemini', err);
+    res.status(502).json({ error: 'A leitura por IA falhou. Tente de novo em instantes.' });
   }
 }

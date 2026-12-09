@@ -2081,35 +2081,19 @@ document.getElementById('btnAnalyze').addEventListener('click', async ()=>{
   btn.disabled = true; btn.textContent = 'Lendo a foto...';
   showStatus('analyzeStatus','info','Analisando a batida na folha...');
 
-  const label = TYPE_LABELS[selectedType];
-  const prompt = `Você está vendo a foto de um comprovante de registro de ponto, referente a uma única batida do tipo "${label}".
-O comprovante pode ser:
-(a) uma folha manuscrita, ou
-(b) um comprovante impresso de relógio ponto eletrônico (REP), tipo cupom térmico, com linhas como "CNPJ", "PIS", "NSR". A data e a hora da batida aparecem logo depois de uma única letra maiúscula isolada (a letra varia conforme o modelo do relógio — pode ser "D", "A", "V", entre outras), no formato "[LETRA] DD/MM/AA HH:MM" (ex: "D 16/07/26 07:02" ou "A 21/07/26 06:56" significam, respectivamente, dia 16/07/2026 às 07:02 e dia 21/07/2026 às 06:56). Essa letra e a data/hora podem estar na própria linha do PIS (ex: "PIS 020208058855 A 21/07/26 06:56") ou em uma linha separada. Ignore nome, CNPJ, PIS, NSR e códigos hash — o que importa é só a data e a hora que vêm logo após essa letra isolada.
-
-Se houver mais de um comprovante/batida visível na mesma foto, escolha o que corresponde ao tipo pedido ("${label}"): batidas de entrada costumam ser mais cedo no dia, batidas de saída mais tarde.
-
-Extraia:
-- data (formato AAAA-MM-DD; se o ano vier com 2 dígitos, ex: "26", converta para 20XX, ex: 2026; se nenhuma data estiver visível, use null)
-- horario (o horário desta batida "${label}", formato HH:MM em 24h)
-
-Se estiver ilegível ou ausente, retorne null.
-Responda APENAS com um JSON válido, sem markdown, sem crases, sem texto antes ou depois. Formato exato:
-{"data":"AAAA-MM-DD ou null","horario":"HH:MM ou null"}`;
-
+  // A pergunta para a IA é montada no servidor (api/ler-ponto.js) a partir do tipo da batida.
   try{
     const session = supabaseClient ? (await supabaseClient.auth.getSession()).data.session : null;
     const response = await fetch("/api/ler-ponto", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(session ? { Authorization: 'Bearer ' + session.access_token } : {}) },
       body: JSON.stringify({
+        tipo: selectedType,
         mimeType: pendingImage.mimeType,
-        imageBase64: pendingImage.base64,
-        prompt: prompt
+        imageBase64: pendingImage.base64
       })
     });
-    const data = await response.json();
-    console.log('Resposta da leitura de foto (debug):', data);
+    const data = await response.json().catch(()=> ({}));
     if(!response.ok && data.error){
       showStatus('analyzeStatus','error', data.error);
       if(response.status === 402) checkAccess();
