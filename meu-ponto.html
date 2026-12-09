@@ -3629,15 +3629,22 @@ function renderSubscription(){
 
 // Logo depois do pagamento, o Mercado Pago pode levar alguns segundos para marcar a
 // assinatura como ativa: consulta de novo, em silêncio, até ela aparecer (até ~30 s).
+// Devolve true se a assinatura ativou.
+let confirmingPayment = false;
 async function waitForActivation(){
-  for(let i = 0; i < 6; i++){
-    const acc = subData && subData.acesso;
-    if(acc && (acc.assinante || acc.vitalicio)) return;
+  const active = ()=>{ const acc = subData && subData.acesso; return !!(acc && (acc.assinante || acc.vitalicio)); };
+  if(active()) return true;
+  confirmingPayment = true;
+  applyAccess();
+  for(let i = 0; i < 6 && !active(); i++){
     await new Promise(r=> setTimeout(r, 5000));
     try{ subData = await subApi('GET'); }catch(e){ continue; }
     if(accountOverlay.classList.contains('show')) renderSubscription();
     applyAccess();
   }
+  confirmingPayment = false;
+  applyAccess();
+  return active();
 }
 
 // ---------- teste grátis e bloqueio ----------
@@ -3667,7 +3674,9 @@ function applyAccess(){
   const s = subData.subscription;
   const hadPlan = s && (s.status === 'cancelled' || s.status === 'paused');
   document.getElementById('paywallTitle').textContent = hadPlan ? 'Sua assinatura terminou' : (s && s.status === 'pending' ? 'Falta concluir o pagamento' : 'Seu teste grátis terminou');
-  document.getElementById('paywallText').textContent = 'Seus registros continuam salvos. Assine para voltar a registrar batidas e acompanhar o banco de horas.';
+  document.getElementById('paywallText').textContent = confirmingPayment
+    ? 'Confirmando o seu pagamento com o Mercado Pago. Isso leva alguns segundos e esta tela fecha sozinha.'
+    : 'Seus registros continuam salvos. Assine para voltar a registrar batidas e acompanhar o banco de horas.';
   const plan = document.getElementById('paywallPlan');
   plan.innerHTML = planCardHtml(subData.price, s, subData.configured);
   bindCheckout(plan);
@@ -3833,7 +3842,11 @@ async function startApp(){
   // volta do Mercado Pago: ele acrescenta "?preapproval_id=..." depois do #assinatura
   const backFromMP = location.hash.startsWith('#assinatura');
   if(backFromMP) history.replaceState(null, '', appUrl());
-  if(blocked) return;
+  if(blocked){
+    // pagou depois do teste acabar: espera a ativação com a tela de bloqueio aberta, que fecha sozinha
+    if(backFromMP) waitForActivation().then(ok=>{ if(ok && dataLoaded){ runAutoBackupIfNeeded(); relinkOrphanPhotos(); } });
+    return;
+  }
   if(dataLoaded){ runAutoBackupIfNeeded(); relinkOrphanPhotos(); }
   if(backFromMP && currentUser){ openAccount('plano'); waitForActivation(); return; }
   if(dataLoaded && !state.onboardingDone) setTimeout(openTour, 400);
