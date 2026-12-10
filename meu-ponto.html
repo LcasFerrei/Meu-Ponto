@@ -105,6 +105,12 @@
   .hero-value.neg{color:#FFD1D3;}
   .hero-value.neg .trend{color:#FF9DA2;}
   .hero-sub{position:relative;font-size:13px;color:rgba(255,255,255,.72);}
+  .hero-money{position:relative;display:inline-flex;align-items:center;gap:2px;margin-top:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:2px;}
+  .hero-money button{display:inline-flex;align-items:center;gap:7px;background:none;border:none;color:rgba(255,255,255,.92);font-size:13px;font-weight:600;cursor:pointer;border-radius:999px;padding:5px 10px;}
+  .hero-money button:hover{background:rgba(255,255,255,.12);}
+  .hero-money .hm-eye{padding:5px 8px;color:rgba(255,255,255,.75);}
+  .valor-preview{font-size:13.5px;line-height:1.6;color:var(--muted);background:var(--surface-2);border-radius:var(--radius-md);padding:12px 14px;margin-top:14px;}
+  .valor-preview b{color:var(--text);}
   .hero-foot{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.14);}
   .chip-dark{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.85);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 10px;cursor:help;}
   .banco-filter{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.85);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:3px 4px 3px 10px;}
@@ -426,7 +432,7 @@
   @media (prefers-reduced-motion:reduce){ *{animation:none !important;transition:none !important;} }
 
   @media print{
-    .appbar, .grid > div:first-child, .seg, .row-actions, .obs-btn, .missing-banner, .banco-filter, .chip-dark, .hero-stats{display:none !important;}
+    .appbar, .grid > div:first-child, .seg, .row-actions, .obs-btn, .missing-banner, .banco-filter, .chip-dark, .hero-stats, .hero-money{display:none !important;}
     body{background:#fff;color:#000;}
     .card{border:none;padding:0;box-shadow:none;}
     .grid{display:block;}
@@ -851,6 +857,7 @@
     <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+    <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.9 4.2A9.9 9.9 0 0 1 12 4c6.4 0 10 8 10 8a17.6 17.6 0 0 1-2.2 3.2M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M2 2l20 20M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
     <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
@@ -1039,6 +1046,7 @@
     <button class="drawer-item" data-proxy="btnImport"><span class="di"><svg class="ic"><use href="#i-file-up"/></svg></span><span>Importar folha de ponto<small>PDF ou foto do cartão de ponto</small></span></button>
     <button class="drawer-item" data-proxy="btnFerias"><span class="di"><svg class="ic"><use href="#i-plane"/></svg></span><span>Férias<small>Períodos e folgas</small></span></button>
     <button class="drawer-item" data-proxy="btnSettings"><span class="di"><svg class="ic"><use href="#i-sliders"/></svg></span><span>Jornada<small>Carga horária e almoço</small></span></button>
+    <button class="drawer-item" data-proxy="btnValor"><span class="di"><svg class="ic"><use href="#i-coins"/></svg></span><span>Valor em R$<small>Quanto vale o seu saldo</small></span></button>
     <div class="drawer-label">Exportar</div>
     <button class="drawer-item" data-proxy="btnExportCsv"><span class="di"><svg class="ic"><use href="#i-sheet"/></svg></span><span>Planilha (CSV)<small>Excel / Google Sheets</small></span></button>
     <button class="drawer-item" data-proxy="btnPrint"><span class="di"><svg class="ic"><use href="#i-printer"/></svg></span><span>Imprimir / PDF<small>Relatório dos registros</small></span></button>
@@ -1063,6 +1071,10 @@
       <div class="hero-label"><svg class="ic ic-sm"><use href="#i-hourglass"/></svg>Banco de horas acumulado</div>
       <div class="hero-value pos" id="bancoValue">00h00min</div>
       <div class="hero-sub" id="bancoSub">0 dias lançados</div>
+      <div class="hero-money" id="heroMoney">
+        <button type="button" id="btnValor" title="Quanto o seu saldo vale em reais"><svg class="ic ic-sm"><use href="#i-coins"/></svg><span id="bancoMoneyText">Ver quanto vale em R$</span></button>
+        <button type="button" class="hm-eye" id="btnValorEye" aria-label="Ocultar valor" style="display:none;"></button>
+      </div>
       <div class="hero-foot">
         <div class="banco-filter">
           <label for="bancoInicio">Contando desde</label>
@@ -1555,6 +1567,32 @@
   </div>
 </div>
 
+<!-- Valor do banco em R$ -->
+<div class="overlay" id="valorOverlay" data-cancel="btnValorFechar">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-head">
+      <div>
+        <h3>Quanto vale o seu banco</h3>
+        <p class="modal-hint">Uma estimativa em reais do seu saldo. Fica salvo só na sua conta.</p>
+      </div>
+      <button type="button" class="icon-btn modal-close" data-close aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <label for="valorSalario" style="margin-top:0;">Salário bruto (R$)</label>
+    <input type="text" id="valorSalario" inputmode="decimal" placeholder="Ex.: 2.200,00" autocomplete="off">
+    <div class="row2">
+      <div><label for="valorDivisor">Horas por mês</label><input type="number" id="valorDivisor" min="1" max="400" step="1"></div>
+      <div><label for="valorAdicional">Adicional da hora extra (%)</label><input type="number" id="valorAdicional" min="0" max="300" step="1" value="50"></div>
+    </div>
+    <p class="modal-hint" id="valorDivisorHint" style="margin:8px 0 0;"></p>
+    <div class="valor-preview" id="valorPreview"></div>
+    <p class="modal-hint" style="margin:12px 0 0;">No banco de horas, as horas extras viram folga. Elas só viram dinheiro se forem pagas como extra, por exemplo na rescisão. O saldo negativo é estimado pelo valor da hora normal. A CLT garante adicional de pelo menos 50%, e a convenção da sua categoria pode prever mais.</p>
+    <div class="status-line" id="valorStatus"></div>
+    <button class="btn btn-primary" id="btnValorSalvar">Salvar</button>
+    <button class="btn btn-ghost" id="btnValorRemover" style="display:none;">Não mostrar mais o valor</button>
+    <button class="btn btn-ghost" id="btnValorFechar">Fechar</button>
+  </div>
+</div>
+
 <!-- Fotos das batidas -->
 <div class="overlay" id="fotosOverlay" data-cancel="btnCloseFotos">
   <div class="modal fotos-modal" style="max-width:1040px;">
@@ -1778,7 +1816,7 @@ async function loadData(){
       const parsed = JSON.parse(res.value);
       if(Array.isArray(parsed.jornadaPeriods) && parsed.jornadaPeriods.length){
         // quem já tinha dados antes do tutorial existir não precisa vê-lo
-        return { jornadaPeriods: parsed.jornadaPeriods, entries: parsed.entries ?? {}, bancoInicio: parsed.bancoInicio !== undefined ? parsed.bancoInicio : DEFAULT_BANCO_INICIO, onboardingDone: parsed.onboardingDone ?? true };
+        return { jornadaPeriods: parsed.jornadaPeriods, entries: parsed.entries ?? {}, bancoInicio: parsed.bancoInicio !== undefined ? parsed.bancoInicio : DEFAULT_BANCO_INICIO, onboardingDone: parsed.onboardingDone ?? true, valorHora: parsed.valorHora ?? null };
       }
       // migração: versões antigas guardavam uma única jornada, sem data de vigência
       let metaPorDia = parsed.metaPorDia;
@@ -1986,6 +2024,7 @@ function renderBanco(){
   el.innerHTML = `<span>${fmtSigned(total)}</span><span class="trend" aria-hidden="true">${ic(total>=0?'trend-up':'trend-down')}</span>`;
   el.className = 'hero-value ' + (total>=0?'pos':'neg');
   document.getElementById('bancoSub').textContent = `${completedDays} dia${completedDays===1?'':'s'} completo${completedDays===1?'':'s'} de ${dates.length} lançado${dates.length===1?'':'s'}`;
+  renderMoney(total);
 }
 
 // ---------- punch clock UI ----------
@@ -3323,6 +3362,107 @@ document.getElementById('btnSaveSettings').addEventListener('click', async ()=>{
     document.getElementById('analyzeStatus').scrollIntoView({ behavior:'smooth', block:'center' });
   }
 });
+
+// ---------- valor do banco em R$ ----------
+// state.valorHora = { salario, divisor, adicional }. Hora = salário ÷ horas por mês.
+// Saldo positivo: horas × hora × (1 + adicional). Saldo negativo: horas × hora (desconto simples).
+// "Ocultar valor" é por aparelho (localStorage), para quem usa o app no computador do trabalho.
+var VALOR_HIDE_KEY = 'meuPonto_ocultarValor';
+var lastBancoTotal = 0;
+function fmtBRL(v){ return v.toLocaleString('pt-BR', { style:'currency', currency:'BRL' }); }
+function parseBRL(str){
+  let t = String(str || '').trim().replace(/[R$\s]/g, '');
+  if(t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  else if(/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  return parseFloat(t);
+}
+function suggestDivisor(){
+  const p = state.jornadaPeriods[state.jornadaPeriods.length-1];
+  let semanalMin;
+  if(isCiclo(p)){
+    const t = p.escala.trabalho || 1, f = p.escala.folga || 1;
+    semanalMin = Math.max(0, cicloShiftLen(p.escala) - (p.almocoMin ?? 60)) * 7 * t / (t + f);
+  } else {
+    semanalMin = [0,1,2,3,4,5,6].reduce((a, wd)=> a + (p.metaPorDia[wd] || 0), 0);
+  }
+  return Math.round(semanalMin / 60 * 5) || 220;
+}
+function valorValido(v){ return !!(v && v.salario > 0 && v.divisor > 0); }
+function bancoEmReais(totalMin, v){
+  if(!valorValido(v)) return null;
+  const hora = v.salario / v.divisor;
+  const horas = totalMin / 60;
+  return horas >= 0 ? horas * hora * (1 + (v.adicional || 0) / 100) : horas * hora;
+}
+function renderMoney(total){
+  lastBancoTotal = total;
+  const text = document.getElementById('bancoMoneyText');
+  const eye = document.getElementById('btnValorEye');
+  const v = state.valorHora;
+  const val = bancoEmReais(total, v);
+  if(val == null){ text.textContent = 'Ver quanto vale em R$'; eye.style.display = 'none'; return; }
+  const hidden = localStorage.getItem(VALOR_HIDE_KEY) === '1';
+  eye.style.display = '';
+  eye.innerHTML = ic(hidden ? 'eye-off' : 'eye', 'ic-sm');
+  eye.setAttribute('aria-label', hidden ? 'Mostrar valor' : 'Ocultar valor');
+  eye.title = hidden ? 'Mostrar valor' : 'Ocultar valor';
+  const amount = hidden ? 'R$ ••••' : fmtBRL(Math.abs(val));
+  text.textContent = total >= 0 ? `≈ ${amount} em hora extra (+${v.adicional || 0}%)` : `≈ ${amount} de desconto`;
+}
+const valorOverlay = document.getElementById('valorOverlay');
+function readValorForm(){
+  return {
+    salario: parseBRL(document.getElementById('valorSalario').value),
+    divisor: parseFloat(document.getElementById('valorDivisor').value),
+    adicional: Math.max(0, parseFloat(document.getElementById('valorAdicional').value) || 0),
+  };
+}
+function updateValorPreview(){
+  const v = readValorForm();
+  const box = document.getElementById('valorPreview');
+  if(!valorValido(v)){ box.textContent = 'Preencha o salário e as horas por mês para ver a conta.'; return; }
+  const hora = v.salario / v.divisor;
+  const val = bancoEmReais(lastBancoTotal, v);
+  box.innerHTML = `Sua hora vale <b>${fmtBRL(hora)}</b>. Com o adicional, a hora extra vale <b>${fmtBRL(hora * (1 + v.adicional / 100))}</b>.<br>`
+    + (lastBancoTotal >= 0
+      ? `Seu saldo de <b>${fmtSigned(lastBancoTotal)}</b> vale cerca de <b>${fmtBRL(val)}</b>.`
+      : `Seu saldo de <b>${fmtSigned(lastBancoTotal)}</b> equivale a cerca de <b>${fmtBRL(Math.abs(val))}</b> de desconto.`);
+}
+document.getElementById('btnValor').addEventListener('click', ()=>{
+  const v = state.valorHora;
+  const sug = suggestDivisor();
+  document.getElementById('valorSalario').value = valorValido(v) ? v.salario.toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:2 }) : '';
+  document.getElementById('valorDivisor').value = valorValido(v) ? v.divisor : sug;
+  document.getElementById('valorAdicional').value = valorValido(v) ? (v.adicional ?? 50) : 50;
+  document.getElementById('valorDivisorHint').textContent = `Pela sua jornada, o normal seria ${sug}h por mês (44h semanais = 220h). Confira no contrato ou no holerite.`;
+  document.getElementById('btnValorRemover').style.display = valorValido(v) ? '' : 'none';
+  hideStatus('valorStatus');
+  updateValorPreview();
+  valorOverlay.classList.add('show');
+  if(!valorValido(v)) setTimeout(()=> document.getElementById('valorSalario').focus(), 50);
+});
+['valorSalario','valorDivisor','valorAdicional'].forEach(id=> document.getElementById(id).addEventListener('input', updateValorPreview));
+document.getElementById('btnValorEye').addEventListener('click', ()=>{
+  localStorage.setItem(VALOR_HIDE_KEY, localStorage.getItem(VALOR_HIDE_KEY) === '1' ? '0' : '1');
+  renderMoney(lastBancoTotal);
+});
+document.getElementById('btnValorSalvar').addEventListener('click', async ()=>{
+  const v = readValorForm();
+  if(!(v.salario > 0)){ showStatus('valorStatus','error','Informe o salário bruto, por exemplo 2.200,00.'); return; }
+  if(!(v.divisor >= 1 && v.divisor <= 400)){ showStatus('valorStatus','error','Informe as horas por mês, por exemplo 220.'); return; }
+  if(v.adicional > 300){ showStatus('valorStatus','error','Confira o adicional da hora extra (normalmente 50%).'); return; }
+  state.valorHora = { salario: Math.round(v.salario * 100) / 100, divisor: v.divisor, adicional: v.adicional };
+  await persist();
+  renderAll();
+  valorOverlay.classList.remove('show');
+});
+document.getElementById('btnValorRemover').addEventListener('click', async ()=>{
+  state.valorHora = null;
+  await persist();
+  renderAll();
+  valorOverlay.classList.remove('show');
+});
+document.getElementById('btnValorFechar').addEventListener('click', ()=> valorOverlay.classList.remove('show'));
 
 // ---------- backup automático diário (rolling 30 dias, na tabela `backups` do Supabase) ----------
 async function runAutoBackupIfNeeded(){
