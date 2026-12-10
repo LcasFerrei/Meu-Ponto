@@ -656,6 +656,10 @@
   .acct-pane.show{display:block;animation:pop .16s ease-out;}
   .acct-pane .auth-submit{margin-top:18px;}
   .acct-note{font-size:12.5px;color:var(--muted);margin:6px 0 0;line-height:1.45;}
+  .acct-note a, .auth-terms a{color:var(--brand);font-weight:600;text-decoration:none;}
+  .auth-terms{font-size:12.5px;color:var(--muted);margin:12px 0 0;text-align:center;line-height:1.5;}
+  .del-list{margin:0 0 10px;padding-left:20px;font-size:13.5px;color:var(--text);line-height:1.5;}
+  .del-list li{margin:4px 0;}
   .acct-sep{border:none;border-top:1px solid var(--border);margin:22px 0 16px;}
   .acct-row{display:flex;align-items:center;justify-content:space-between;gap:12px;}
   .acct-row b{display:block;font-size:14px;}
@@ -942,6 +946,7 @@
           <div class="auth-field"><svg class="ic"><use href="#i-lock"/></svg><input type="password" id="signupPassword2" name="confirm-password" autocomplete="new-password" placeholder="Repita a senha" required></div>
           <button type="submit" class="btn btn-primary auth-submit"><span class="spin"></span><svg class="ic"><use href="#i-arrow-right"/></svg>Criar conta</button>
           <div class="status-line auth-msg" id="signupMsg"></div>
+          <p class="auth-terms">Ao criar a conta, você concorda com os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> e com a <a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>.</p>
         </form>
         <p class="auth-switch">Já tem conta? <button type="button" class="link-btn" data-go="login">Entrar</button></p>
       </div>
@@ -1081,7 +1086,7 @@
           <input type="date" id="bancoInicio" title="Só os dias a partir desta data aparecem e entram no saldo. Deixe vazio para mostrar todos.">
           <button type="button" id="bancoInicioClear" title="Mostrar todos os dias">todos</button>
         </div>
-        <span class="chip-dark" title="Só contam entrada e saída frente ao horário previsto. Extras e débitos de até 10 min no dia são ignorados, e cada atraso/saída antecipada de até 5 min também."><svg class="ic ic-sm"><use href="#i-info"/></svg>Regra do DRH · tolerância 10 min/dia</span>
+        <span class="chip-dark" title="Só contam entrada e saída frente ao horário previsto. Extras e débitos de até 10 min no dia são ignorados, e cada atraso/saída antecipada de até 5 min também."><svg class="ic ic-sm"><use href="#i-info"/></svg>Regra do RH · tolerância 10 min/dia</span>
       </div>
     </div>
     <div class="hero-stats">
@@ -1455,6 +1460,12 @@
         <div><b>Sair de todos os aparelhos</b><small>Encerra a sessão no celular, no computador e em qualquer outro lugar.</small></div>
         <button type="button" class="btn btn-danger-soft btn-small" id="btnLogoutAll">Sair de todos</button>
       </div>
+      <hr class="acct-sep">
+      <div class="acct-row">
+        <div><b>Excluir minha conta</b><small>Apaga seus registros, fotos e backups e cancela a assinatura.</small></div>
+        <button type="button" class="btn btn-danger-soft btn-small" id="btnDeleteAccount">Excluir</button>
+      </div>
+      <p class="acct-note" style="margin-top:16px;"><a href="/termos" target="_blank" rel="noopener">Termos de uso</a> · <a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a></p>
     </form>
 
     <div class="acct-pane" data-pane="plano" id="subBox"></div>
@@ -1474,8 +1485,37 @@
       <button type="button" id="btnPaywallRecheck">Já paguei, verificar de novo</button>
       <button type="button" id="btnPaywallBackup">Baixar meus dados</button>
       <button type="button" id="btnPaywallLogout">Sair da conta</button>
+      <button type="button" id="btnPaywallDelete">Excluir minha conta</button>
     </div>
     <button type="button" id="btnPaywallStay" hidden></button>
+  </div>
+</div>
+
+<!-- Excluir conta (fica depois da tela de bloqueio para abrir por cima dela) -->
+<div class="overlay" id="deleteOverlay" data-cancel="btnDeleteCancel">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-head">
+      <div>
+        <h3>Excluir minha conta</h3>
+        <p class="modal-hint">Isso não pode ser desfeito.</p>
+      </div>
+      <button type="button" class="icon-btn modal-close" data-close aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <p style="margin:0 0 6px;font-size:14px;font-weight:600;">O que acontece:</p>
+    <ul class="del-list">
+      <li>Seus registros de ponto, férias e jornadas são apagados.</li>
+      <li>As fotos dos comprovantes e os documentos anexados são apagados.</li>
+      <li>Os backups automáticos são apagados.</li>
+      <li>Se você tiver assinatura, ela é cancelada no Mercado Pago e não há novas cobranças.</li>
+    </ul>
+    <p class="acct-note">Quer guardar uma cópia? Antes de excluir, baixe seus dados em <b>Exportar</b> (planilha, PDF ou backup).</p>
+    <label for="delPw">Sua senha</label>
+    <div class="auth-field"><svg class="ic"><use href="#i-lock"/></svg><input type="password" id="delPw" autocomplete="current-password" placeholder="Para confirmar que é você"></div>
+    <label for="delConfirm">Digite EXCLUIR para confirmar</label>
+    <input type="text" id="delConfirm" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="EXCLUIR">
+    <div class="status-line" id="delMsg"></div>
+    <button class="btn btn-danger" id="btnDeleteConfirm" style="margin-top:14px;">Excluir minha conta para sempre</button>
+    <button class="btn btn-ghost" id="btnDeleteCancel">Cancelar</button>
   </div>
 </div>
 
@@ -1507,7 +1547,7 @@
       <h3>Banco de horas</h3>
       <p>Cada dia é comparado com a sua jornada. O que passar vira crédito, o que faltar vira débito.</p>
       <ul class="tour-points">
-        <li><svg class="ic"><use href="#i-info"/></svg><span>Regra de tolerância do DRH<small>Diferenças de até 10 min no dia são ignoradas, e cada atraso ou saída antecipada de até 5 min também</small></span></li>
+        <li><svg class="ic"><use href="#i-info"/></svg><span>Regra de tolerância do RH<small>Diferenças de até 10 min no dia são ignoradas, e cada atraso ou saída antecipada de até 5 min também</small></span></li>
         <li><svg class="ic"><use href="#i-calendar"/></svg><span>“Contando desde”<small>Escolha a partir de que dia o saldo começa a ser somado</small></span></li>
         <li><svg class="ic"><use href="#i-sun"/></svg><span>Dia sem jornada prevista<small>Tudo que for trabalhado nele conta como hora extra</small></span></li>
       </ul>
@@ -1679,7 +1719,7 @@ const emptyState = (iconName, html) => `<div class="empty-state"><div class="emp
 
 // ---------- storage ----------
 const DEFAULT_META_POR_DIA = {0:0, 1:528, 2:528, 3:528, 4:528, 5:528, 6:0};
-// Início do período do banco de horas (mesmo do relatório do DRH). Dias anteriores ficam ocultos e fora do saldo.
+// Início do período do banco de horas (mesmo do relatório do RH). Dias anteriores ficam ocultos e fora do saldo.
 const DEFAULT_BANCO_INICIO = '2026-08-03';
 
 // Configuração do Supabase — cole aqui a "Project URL" e a chave "anon public"
@@ -1949,7 +1989,7 @@ function scheduledTimes(dateStr, meta){
   const entrada = 7*60;
   return { entrada, saida: entrada + meta + ((period && period.almocoMin) ?? 60) };
 }
-// Mesma regra do DRH (New Ponto / CCT Unifor), conferida contra o relatório
+// Mesma regra de tolerância usada pelos sistemas de ponto, conferida contra o relatório
 // de 03/08 a 12/11/2026:
 //  - só valem entrada e saída comparadas com o horário previsto (o almoço é pré-assinalado);
 //  - extra = chegada antecipada + saída após o horário; só conta se passar de 10 min no dia;
@@ -4213,6 +4253,51 @@ document.getElementById('btnLogoutAll').addEventListener('click', async ()=>{
   if(!confirm('Sair da sua conta em todos os aparelhos? Você vai precisar entrar de novo em cada um.')) return;
   await supabaseClient.auth.signOut({ scope: 'global' });
   location.reload();
+});
+
+// Excluir conta (LGPD): confere a senha e chama /api/excluir-conta, que cancela a assinatura no
+// Mercado Pago, apaga as fotos e depois a conta (os registros e backups saem junto, em cascata).
+const deleteOverlay = document.getElementById('deleteOverlay');
+const DELETE_LABEL = 'Excluir minha conta para sempre';
+function openDeleteAccount(){
+  document.getElementById('delPw').value = '';
+  document.getElementById('delConfirm').value = '';
+  hideStatus('delMsg');
+  const btn = document.getElementById('btnDeleteConfirm');
+  btn.disabled = false; btn.textContent = DELETE_LABEL;
+  document.getElementById('btnDeleteCancel').style.display = '';
+  deleteOverlay.classList.add('show');
+  setTimeout(()=> document.getElementById('delPw').focus(), 50);
+}
+document.getElementById('btnDeleteAccount').addEventListener('click', openDeleteAccount);
+document.getElementById('btnPaywallDelete').addEventListener('click', openDeleteAccount);
+document.getElementById('btnDeleteCancel').addEventListener('click', ()=> deleteOverlay.classList.remove('show'));
+document.getElementById('btnDeleteConfirm').addEventListener('click', async ()=>{
+  const pw = document.getElementById('delPw').value;
+  const typed = document.getElementById('delConfirm').value.trim().toUpperCase();
+  if(!pw) return showStatus('delMsg','error','Digite a sua senha.');
+  if(typed !== 'EXCLUIR') return showStatus('delMsg','error','Digite EXCLUIR no segundo campo para confirmar.');
+  const btn = document.getElementById('btnDeleteConfirm');
+  const fail = (msg)=>{ btn.disabled = false; btn.textContent = DELETE_LABEL; showStatus('delMsg','error', msg); };
+  btn.disabled = true; btn.textContent = 'Excluindo...';
+  hideStatus('delMsg');
+  const check = await supabaseClient.auth.signInWithPassword({ email: currentUser.email, password: pw });
+  if(check.error) return fail(/invalid login credentials/i.test(check.error.message) ? 'A senha está incorreta.' : authErrorText(check.error));
+  let r, j = {};
+  try{
+    r = await fetch('/api/excluir-conta', { method: 'POST', headers: { Authorization: 'Bearer ' + check.data.session.access_token } });
+    j = await r.json().catch(()=> ({}));
+  }catch(e){ return fail('Sem conexão com o servidor. Verifique sua internet e tente de novo.'); }
+  if(!r.ok) return fail(j.error || `O servidor respondeu ${r.status}. Tente de novo.`);
+  const uid = currentUser.id;
+  Object.keys(localStorage).forEach(k=>{ if(k.includes(uid)) localStorage.removeItem(k); });
+  try{ await supabaseClient.auth.signOut({ scope: 'local' }); }catch(e){}
+  btn.textContent = 'Conta excluída';
+  document.getElementById('btnDeleteCancel').style.display = 'none';
+  showStatus('delMsg','ok', j.assinaturasCanceladas
+    ? 'Sua conta e todos os seus dados foram excluídos, e a assinatura foi cancelada. Até logo!'
+    : 'Sua conta e todos os seus dados foram excluídos. Até logo!');
+  setTimeout(()=> location.replace('/'), 3500);
 });
 
 // Assinatura (Mercado Pago, via /api/assinatura)

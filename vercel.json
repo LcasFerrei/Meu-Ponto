@@ -7,6 +7,14 @@
     {
       "source": "/app",
       "destination": "/meu-ponto.html"
+    },
+    {
+      "source": "/termos",
+      "destination": "/termos.html"
+    },
+    {
+      "source": "/privacidade",
+      "destination": "/privacidade.html"
     }
   ],
   "functions": {
