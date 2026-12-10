@@ -1580,7 +1580,7 @@
     <label for="valorSalario" style="margin-top:0;">Salário bruto (R$)</label>
     <input type="text" id="valorSalario" inputmode="decimal" placeholder="Ex.: 2.200,00" autocomplete="off">
     <div class="row2">
-      <div><label for="valorDivisor">Horas por mês</label><input type="number" id="valorDivisor" min="1" max="400" step="1"></div>
+      <div><label for="valorDivisor">Horas por mês</label><input type="number" id="valorDivisor" min="1" max="400" step="1" disabled></div>
       <div><label for="valorAdicional">Adicional da hora extra (%)</label><input type="number" id="valorAdicional" min="0" max="300" step="1" value="50"></div>
     </div>
     <p class="modal-hint" id="valorDivisorHint" style="margin:8px 0 0;"></p>
@@ -3376,21 +3376,22 @@ function parseBRL(str){
   else if(/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
   return parseFloat(t);
 }
-function suggestDivisor(){
+// Horas por mês: por padrão seguem a jornada atual (horas semanais × 5, como 44h → 220h) e mudam
+// sozinhas quando a jornada muda. Só fica fixo (v.divisor) se a pessoa informar o número do contrato.
+function jornadaSemanalMin(){
   const p = state.jornadaPeriods[state.jornadaPeriods.length-1];
-  let semanalMin;
   if(isCiclo(p)){
     const t = p.escala.trabalho || 1, f = p.escala.folga || 1;
-    semanalMin = Math.max(0, cicloShiftLen(p.escala) - (p.almocoMin ?? 60)) * 7 * t / (t + f);
-  } else {
-    semanalMin = [0,1,2,3,4,5,6].reduce((a, wd)=> a + (p.metaPorDia[wd] || 0), 0);
+    return Math.round(Math.max(0, cicloShiftLen(p.escala) - (p.almocoMin ?? 60)) * 7 * t / (t + f));
   }
-  return Math.round(semanalMin / 60 * 5) || 220;
+  return [0,1,2,3,4,5,6].reduce((a, wd)=> a + (p.metaPorDia[wd] || 0), 0);
 }
-function valorValido(v){ return !!(v && v.salario > 0 && v.divisor > 0); }
+function suggestDivisor(){ return Math.round(jornadaSemanalMin() / 60 * 5) || 220; }
+function divisorDe(v){ return (v && v.divisor > 0) ? v.divisor : suggestDivisor(); }
+function valorValido(v){ return !!(v && v.salario > 0); }
 function bancoEmReais(totalMin, v){
   if(!valorValido(v)) return null;
-  const hora = v.salario / v.divisor;
+  const hora = v.salario / divisorDe(v);
   const horas = totalMin / 60;
   return horas >= 0 ? horas * hora * (1 + (v.adicional || 0) / 100) : horas * hora;
 }
@@ -3410,18 +3411,37 @@ function renderMoney(total){
   text.textContent = total >= 0 ? `≈ ${amount} em hora extra (+${v.adicional || 0}%)` : `≈ ${amount} de desconto`;
 }
 const valorOverlay = document.getElementById('valorOverlay');
+var valorDivisorManual = false;
+function setDivisorMode(manual){
+  valorDivisorManual = manual;
+  const inp = document.getElementById('valorDivisor');
+  inp.disabled = !manual;
+  if(!manual) inp.value = suggestDivisor();
+  const sem = jornadaSemanalMin();
+  const linkStyle = 'display:inline;width:auto;margin:0;font-size:inherit;';
+  document.getElementById('valorDivisorHint').innerHTML = manual
+    ? `Número do seu contrato ou holerite. <button type="button" class="link-btn" id="btnDivisorAuto" style="${linkStyle}">Calcular pela jornada</button>`
+    : `Calculado pela sua jornada: ${Math.floor(sem/60)}h${pad2(sem%60)} por semana × 5. Muda sozinho quando você muda a jornada. <button type="button" class="link-btn" id="btnDivisorManual" style="${linkStyle}">Meu contrato usa outro número</button>`;
+  const b = document.getElementById(manual ? 'btnDivisorAuto' : 'btnDivisorManual');
+  b.addEventListener('click', ()=>{
+    setDivisorMode(!manual);
+    if(!manual){ inp.focus(); inp.select(); }
+    updateValorPreview();
+  });
+}
 function readValorForm(){
   return {
     salario: parseBRL(document.getElementById('valorSalario').value),
-    divisor: parseFloat(document.getElementById('valorDivisor').value),
+    divisor: valorDivisorManual ? parseFloat(document.getElementById('valorDivisor').value) : null,
     adicional: Math.max(0, parseFloat(document.getElementById('valorAdicional').value) || 0),
   };
 }
 function updateValorPreview(){
   const v = readValorForm();
   const box = document.getElementById('valorPreview');
-  if(!valorValido(v)){ box.textContent = 'Preencha o salário e as horas por mês para ver a conta.'; return; }
-  const hora = v.salario / v.divisor;
+  if(!valorValido(v)){ box.textContent = 'Preencha o salário para ver a conta.'; return; }
+  if(valorDivisorManual && !(v.divisor > 0)){ box.textContent = 'Preencha as horas por mês para ver a conta.'; return; }
+  const hora = v.salario / divisorDe(v);
   const val = bancoEmReais(lastBancoTotal, v);
   box.innerHTML = `Sua hora vale <b>${fmtBRL(hora)}</b>. Com o adicional, a hora extra vale <b>${fmtBRL(hora * (1 + v.adicional / 100))}</b>.<br>`
     + (lastBancoTotal >= 0
@@ -3430,11 +3450,12 @@ function updateValorPreview(){
 }
 document.getElementById('btnValor').addEventListener('click', ()=>{
   const v = state.valorHora;
-  const sug = suggestDivisor();
   document.getElementById('valorSalario').value = valorValido(v) ? v.salario.toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:2 }) : '';
-  document.getElementById('valorDivisor').value = valorValido(v) ? v.divisor : sug;
   document.getElementById('valorAdicional').value = valorValido(v) ? (v.adicional ?? 50) : 50;
-  document.getElementById('valorDivisorHint').textContent = `Pela sua jornada, o normal seria ${sug}h por mês (44h semanais = 220h). Confira no contrato ou no holerite.`;
+  // número fixo só se for diferente do que a jornada dá (quem salvou o valor sugerido volta a ser automático)
+  const manual = !!(v && v.divisor > 0 && v.divisor !== suggestDivisor());
+  setDivisorMode(manual);
+  if(manual) document.getElementById('valorDivisor').value = v.divisor;
   document.getElementById('btnValorRemover').style.display = valorValido(v) ? '' : 'none';
   hideStatus('valorStatus');
   updateValorPreview();
@@ -3449,7 +3470,7 @@ document.getElementById('btnValorEye').addEventListener('click', ()=>{
 document.getElementById('btnValorSalvar').addEventListener('click', async ()=>{
   const v = readValorForm();
   if(!(v.salario > 0)){ showStatus('valorStatus','error','Informe o salário bruto, por exemplo 2.200,00.'); return; }
-  if(!(v.divisor >= 1 && v.divisor <= 400)){ showStatus('valorStatus','error','Informe as horas por mês, por exemplo 220.'); return; }
+  if(valorDivisorManual && !(v.divisor >= 1 && v.divisor <= 400)){ showStatus('valorStatus','error','Informe as horas por mês, por exemplo 220.'); return; }
   if(v.adicional > 300){ showStatus('valorStatus','error','Confira o adicional da hora extra (normalmente 50%).'); return; }
   state.valorHora = { salario: Math.round(v.salario * 100) / 100, divisor: v.divisor, adicional: v.adicional };
   await persist();
