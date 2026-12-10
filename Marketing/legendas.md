@@ -1,21 +1,23 @@
 # Instagram: Meu Banco de Horas
 
-Dezenove posts no formato do feed (1080×1350, 4:5). Cada imagem tem a legenda logo abaixo, pronta para copiar.
+Vinte e cinco posts no formato do feed (1080×1350, 4:5). Cada imagem tem a legenda logo abaixo, pronta para copiar.
 
-**Ordem sugerida (7 semanas):**
+**Ordem sugerida (9 semanas):**
 - Semana 1: 1 → 3 → 2
 - Semana 2: 4 → 7 → 6
 - Semana 3: 9 → 8 → 10
 - Semana 4: 11 → 5 → 12
 - Semana 5: 13 → 17 → 16
 - Semana 6: 15 → 18 → 14
-- Semana 7: 19 (e repita os que mais engajaram)
+- Semana 7: 19 → 20 → 21
+- Semana 8: 23 → 24 → 22
+- Semana 9: 25 (e repita os que mais engajaram)
 
 Intercale posts para o funcionário (quem assina), posts educativos (os que mais são salvos e compartilhados) e posts para o empregador. O post de preço entra depois que a pessoa já conhece o app.
 **Frequência:** 3 posts por semana (seg, qua, sex), entre 12h e 13h ou entre 18h e 19h, quando o pessoal está no almoço ou saindo do trabalho.
 **Bio:** coloque o link do site. Todos os posts mandam para "link na bio".
 
-Para mudar textos ou cores: edite `fonte/posts.html`, abra no Chrome com `#p1` … `#p19` no fim do endereço e gere as imagens de novo.
+Para mudar textos ou cores: edite `fonte/posts.html`, abra no Chrome com `#p1` … `#p25` no fim do endereço e gere as imagens de novo.
 
 ---
 
@@ -346,12 +348,121 @@ Cada empresa tem uma escala. O Meu Banco de Horas se ajusta à sua. 🗓️
 
 📌 5x2: segunda a sexta, fim de semana livre
 📌 6x1: segunda a sábado, folga no domingo
-📌 4x3: segunda a quinta, dias mais longos e 3 dias de folga
-📌 Do seu jeito: cada dia com o seu horário, como sábado até o meio-dia
+📌 12x36: plantão dia sim, dia não, diurno ou noturno
+📌 Do seu jeito: 4x3, 7x1 ou sábado até o meio-dia
 
 Trabalhou num dia de folga? Tudo conta como hora extra.
 Mudou de escala? Salve a nova com a data de início e os meses anteriores continuam iguais.
 
 Teste 7 dias grátis, sem cartão. Link na bio.
 
-#escaladetrabalho #6x1 #5x2 #bancodehoras #CLT #trabalhador #jornadadetrabalho #horaextra #pontoeletronico
+#escaladetrabalho #12x36 #6x1 #5x2 #bancodehoras #CLT #trabalhador #jornadadetrabalho #horaextra #pontoeletronico
+
+---
+
+## 20 · Funcionários · Que horas eu posso sair?
+Arquivo: `20-funcionarios-que-horas-sair.png`
+
+Chegou alguns minutos atrasado e não sabe que horas pode ir embora sem ficar devendo? ⏰
+
+O Meu Banco de Horas faz a conta por você: depois que você bate a entrada, ele mostra a hora exata em que dá para sair sem débito, já com a tolerância da CLT (5 minutos por batida e até 10 no dia).
+
+Sem calculadora e sem ficar até mais tarde à toa.
+
+Teste 7 dias grátis, sem cartão. Link na bio.
+
+#bancodehoras #pontoeletronico #CLT #trabalhador #horaextra #jornadadetrabalho #produtividade
+
+---
+
+## 21 · Funcionários · Suas horas no banco valem dinheiro
+Arquivo: `21-funcionarios-horas-valem-dinheiro.png`
+
+Hora no banco não é só número: é tempo seu e, em alguns casos, dinheiro. 💰
+
+Exemplo: salário de R$ 2.200 com jornada de 220h por mês dá R$ 10 por hora. Com o adicional de 50%, a hora extra vale R$ 15. Então 20 horas no banco valem R$ 300.
+
+Se as horas não forem compensadas com folga, na rescisão elas são pagas como hora extra (CLT, art. 59, §3º).
+
+Por isso vale saber o seu saldo de verdade, todo dia. Teste 7 dias grátis. Link na bio.
+
+(Valores de exemplo. A convenção coletiva da sua categoria pode prever um adicional maior.)
+
+#bancodehoras #horaextra #CLT #direitosdotrabalhador #rescisao #trabalhador #financaspessoais #salario
+
+---
+
+## 22 · Funcionários · Exporta em um toque
+Arquivo: `22-funcionarios-exportar.png`
+
+Precisa mostrar seus horários para o RH ou guardar uma cópia? 📊
+
+No Meu Banco de Horas você exporta em um toque:
+📄 Planilha, que abre no Excel e no Google Planilhas
+🖨️ PDF para imprimir, com todas as batidas e o saldo
+💾 Backup completo dos seus dados
+
+E tem backup automático todo dia. Entre no celular ou no computador com a sua conta e está tudo lá.
+
+Teste 7 dias grátis. Link na bio.
+
+#bancodehoras #pontoeletronico #planilha #RH #trabalhador #CLT #organização #produtividade
+
+---
+
+## 23 · Funcionários · Plantão 12x36 noturno
+Arquivo: `23-funcionarios-plantao-12x36.png`
+
+Trabalha de plantão das 19h às 7h? A saída cai no dia seguinte, mas a conta tem que fechar no plantão certo. 🌙
+
+No Meu Banco de Horas:
+✅ Você escolhe a escala 12x36 (diurna ou noturna) e marca um dia de plantão
+✅ O app já sabe quais dias são plantão e quais são folga
+✅ A saída das 7h vai direto para o plantão que começou na noite anterior
+✅ Trabalhou na folga? Tudo conta como hora extra
+
+Feito para enfermagem, vigilância, portaria e todo mundo que vive de plantão.
+
+Teste 7 dias grátis, sem cartão. Link na bio.
+
+#12x36 #plantao #enfermagem #tecnicodeenfermagem #vigilante #porteiro #bancodehoras #CLT #trabalhonoturno
+
+---
+
+## 24 · Funcionários · Banco de horas: mito ou verdade?
+Arquivo: `24-mito-ou-verdade.png`
+
+Teste seus conhecimentos sobre banco de horas: 🧐
+
+❌ MITO: "Atrasou 5 minutos, já é desconto." Até 5 minutos por batida, no máximo 10 por dia, não contam (CLT, art. 58, §1º).
+❌ MITO: "Hora no banco nunca vence." Por acordo individual, a compensação é em até 6 meses. Por acordo ou convenção coletiva, em até 1 ano (art. 59, §§ 2º e 5º).
+✅ VERDADE: "Pode ser combinado por escrito com a empresa." O acordo individual escrito vale, com compensação em até 6 meses (art. 59, §5º).
+✅ VERDADE: "Saiu com saldo positivo? Recebe." As horas não compensadas são pagas como extra na rescisão (art. 59, §3º).
+
+Quantas você acertou? Comenta aí. 👇
+
+A convenção coletiva da sua categoria pode trazer regras próprias.
+
+#bancodehoras #CLT #mitoouverdade #direitosdotrabalhador #leistrabalhistas #horaextra #trabalhador #carteiraassinada
+
+---
+
+## 25 · Todos · Tudo num app só
+Arquivo: `25-tudo-num-app.png`
+
+Tudo o que você precisa para controlar o seu banco de horas, num app só: 📲
+
+⏱️ Ponto com um toque
+📸 Foto do comprovante lida pela IA
+📄 Importa o espelho de ponto em PDF
+⚖️ Tolerância da CLT no cálculo
+🗓️ Escalas 5x2, 6x1 e 12x36
+🏖️ Férias, feriado e atestado sem virar débito
+📊 Planilha e PDF para imprimir
+💾 Backup automático
+
+Tudo isso por R$ 14,99 por mês, com 7 dias grátis e sem cartão. Cancele quando quiser.
+
+Link na bio.
+
+#bancodehoras #pontoeletronico #CLT #trabalhador #horaextra #app #12x36 #produtividade

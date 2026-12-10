@@ -232,6 +232,43 @@
   .wk i{width:46px;height:36px;border-radius:11px;background:#F3F5FA;color:#8A95AE;font-style:normal;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;}
   .wk i.on{background:var(--brand);color:#fff;}
   .wk i.half{background:#9CC0FF;color:#fff;}
+  .calc{margin-top:44px;}
+  .calc .ln{display:flex;justify-content:space-between;align-items:baseline;padding:20px 0;border-bottom:2px solid #EEF1F7;font-size:30px;font-weight:600;color:var(--muted);}
+  .calc .ln b{color:var(--ink);font-size:36px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+  .calc .ln.tot{border-bottom:none;padding-bottom:4px;color:var(--ink);font-weight:800;}
+  .calc .ln.tot b{font-size:64px;color:var(--pos);font-weight:900;letter-spacing:-.03em;}
+  .note{font-size:24px;color:rgba(255,255,255,.72);margin-top:26px;line-height:1.45;}
+  .note b{color:#fff;}
+  .ins{border-radius:30px;padding:30px 36px;background:linear-gradient(150deg,#2D63EA,#0B3D91);color:#fff;}
+  .ins small{font-size:25px;opacity:.85;font-weight:600;display:block;}
+  .ins .val{font-size:96px;font-weight:900;letter-spacing:-.04em;line-height:1.05;margin-top:4px;}
+  .ins em{font-style:normal;font-size:23px;opacity:.8;}
+  .rule .n.ic-n svg{width:52px;height:52px;}
+  .shift .row .t{font-size:34px;}
+  .shift .row span small b{color:var(--brand);}
+  .shift .tg{margin-left:14px;font-size:19px;font-weight:800;padding:5px 12px;border-radius:99px;background:#EAF0FE;color:var(--brand);white-space:nowrap;}
+  .mv .n{width:150px;height:76px;font-size:24px;letter-spacing:.02em;text-transform:uppercase;}
+  .mv .rule{padding:20px 28px;}
+  .mv .rule b{font-size:31px;}
+  .mv .rule p{font-size:24px;}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:44px;}
+  .tile{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.16);border-radius:22px;padding:22px 24px;font-size:27px;font-weight:700;line-height:1.2;}
+  .tile svg{width:34px;height:34px;color:#9CC0FF;flex-shrink:0;}
+  .pline{display:flex;align-items:center;gap:22px;margin-top:34px;}
+  .pline .amt{font-size:84px;font-weight:900;letter-spacing:-.04em;}
+  .pline .amt small{font-size:36px;font-weight:700;opacity:.8;letter-spacing:0;}
+  .cta{white-space:nowrap;}
+  #p20 .phone{margin-top:34px;padding:24px 30px;}
+  #p20 .row{padding:12px 10px;}
+  #p20 .ins{padding:24px 34px;}
+  #p21 .calc{margin-top:60px;padding:40px 44px;}
+  #p21 .calc .ln{padding:30px 0;font-size:32px;}
+  #p21 .calc .ln b{font-size:40px;}
+  #p21 .calc .ln.tot b{font-size:80px;}
+  #p21 .note{font-size:27px;margin-top:34px;}
+  #p25 .tile{padding:30px 22px;font-size:26px;gap:14px;}
+  #p25 .tiles{gap:18px;margin-top:52px;}
+  #p25 .pline{margin-top:52px;}
   .cal{background:#fff;border-radius:32px;padding:30px;margin-top:44px;box-shadow:0 0 0 2px var(--line),0 40px 80px -40px rgba(11,31,77,.55);}
   .cal-h{display:flex;justify-content:space-between;align-items:center;font-size:30px;font-weight:800;margin-bottom:16px;}
   .cal-h small{font-size:22px;color:var(--muted);font-weight:600;}
@@ -264,6 +301,11 @@
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/></symbol>
     <symbol id="i-gift" viewBox="0 0 24 24"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
   </defs>
 </svg>
 
@@ -561,16 +603,110 @@
 <!-- 19 · FUNCIONÁRIOS · escalas -->
 <section class="post light" id="p19">
   <div class="top"><div class="logo"><svg><use href="#logo"/></svg>Meu Banco de Horas</div><span class="tag">Para quem bate ponto</span></div>
-  <h1>5x2, 6x1, 4x3: <span class="hl">o app segue a sua escala.</span></h1>
+  <h1>5x2, 6x1, 12x36: <span class="hl">o app segue a sua escala.</span></h1>
   <p class="sub" style="margin-top:18px">Escolha os dias de trabalho e o horário de cada um.</p>
   <div class="esc">
     <div class="esc-row"><span class="esc-name ">5x2</span><div class="esc-mid"><b>Segunda a sexta</b><small>8h48 por dia · fim de semana livre</small><div class="wk"><i class="">D</i><i class="on">S</i><i class="on">T</i><i class="on">Q</i><i class="on">Q</i><i class="on">S</i><i class="">S</i></div></div></div>
     <div class="esc-row"><span class="esc-name ">6x1</span><div class="esc-mid"><b>Segunda a sábado</b><small>7h20 por dia · folga no domingo</small><div class="wk"><i class="">D</i><i class="on">S</i><i class="on">T</i><i class="on">Q</i><i class="on">Q</i><i class="on">S</i><i class="on">S</i></div></div></div>
-    <div class="esc-row"><span class="esc-name ">4x3</span><div class="esc-mid"><b>Segunda a quinta</b><small>10h por dia · 3 dias de folga</small><div class="wk"><i class="">D</i><i class="on">S</i><i class="on">T</i><i class="on">Q</i><i class="on">Q</i><i class="">S</i><i class="">S</i></div></div></div>
-    <div class="esc-row"><span class="esc-name sm">Do seu<br>jeito</span><div class="esc-mid"><b>Sábado mais curto? Pode.</b><small>8h na semana e 4h no sábado</small><div class="wk"><i class="">D</i><i class="on">S</i><i class="on">T</i><i class="on">Q</i><i class="on">Q</i><i class="on">S</i><i class="half">S</i></div></div></div>
+    <div class="esc-row"><span class="esc-name ">12x36</span><div class="esc-mid"><b>Plantão dia sim, dia não</b><small>diurno ou noturno, até 7h do dia seguinte</small><div class="wk"><i class="">D</i><i class="on">S</i><i class="">T</i><i class="on">Q</i><i class="">Q</i><i class="on">S</i><i class="">S</i></div></div></div>
+    <div class="esc-row"><span class="esc-name sm">Do seu<br>jeito</span><div class="esc-mid"><b>4x3, 7x1, sábado mais curto</b><small>cada dia com o seu horário</small><div class="wk"><i class="">D</i><i class="on">S</i><i class="on">T</i><i class="on">Q</i><i class="on">Q</i><i class="on">S</i><i class="half">S</i></div></div></div>
   </div>
   <p class="law"><b>Trabalhou na folga?</b> Tudo vira hora extra. <b>Mudou de escala?</b> Salve com a data de início e o passado não muda.</p>
   <div class="foot"><span class="cta">Teste 7 dias grátis<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Link na bio</b>sem cartão</span></div>
+</section>
+
+<!-- 20 · FUNCIONÁRIOS · que horas posso sair -->
+<section class="post light" id="p20">
+  <div class="top"><div class="logo"><svg><use href="#logo"/></svg>Meu Banco de Horas</div><span class="tag">Para quem bate ponto</span></div>
+  <h1>Que horas eu <span class="hl">posso sair?</span></h1>
+  <p class="sub">O app mostra a hora exata para sair sem ficar devendo no banco.</p>
+  <div class="phone">
+    <div class="ins"><small>Saída sem débito a partir de</small><div class="val">16:38</div><em>Jornada até 16:48 · com a tolerância da CLT</em></div>
+    <div class="row"><span class="di"><svg class="ic"><use href="#i-in"/></svg></span><span>Entrada<small>Hoje</small></span><span class="t">07:05</span></div>
+    <div class="row"><span class="di"><svg class="ic"><use href="#i-fork"/></svg></span><span>Saída almoço<small>Intervalo</small></span><span class="t">12:00</span></div>
+    <div class="row"><span class="di"><svg class="ic"><use href="#i-bag"/></svg></span><span>Volta almoço<small>Intervalo</small></span><span class="t">13:00</span></div>
+    <div class="row pend"><span class="di"><svg class="ic"><use href="#i-out"/></svg></span><span>Saída<small>Próxima batida</small></span><span class="t">--:--</span></div>
+  </div>
+  <div class="foot"><span class="cta">Teste 7 dias grátis<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Link na bio</b>sem cartão</span></div>
+</section>
+
+<!-- 21 · FUNCIONÁRIOS · horas valem dinheiro -->
+<section class="post blue" id="p21">
+  <div class="ring" style="width:900px;height:900px;right:-430px;top:-320px"></div>
+  <div class="top"><div class="logo"><svg><use href="#logo-w"/></svg>Meu Banco de Horas</div><span class="tag">Você sabia?</span></div>
+  <h1>Suas horas no banco <span class="hl">valem dinheiro.</span></h1>
+  <div class="card calc">
+    <div class="ln"><span>Salário de R$ 2.200 ÷ 220h</span><b>R$ 10,00/h</b></div>
+    <div class="ln"><span>Hora extra (+50%)</span><b>R$ 15,00/h</b></div>
+    <div class="ln tot"><span>20h no banco</span><b>R$ 300</b></div>
+  </div>
+  <p class="note"><b>Se não forem compensadas com folga</b>, as horas do banco são pagas como hora extra na rescisão (CLT, art. 59, §3º). Valores de exemplo.</p>
+  <div class="match" style="color:var(--brand)"><svg class="ic"><use href="#i-clock"/></svg>Saiba quantas horas você tem, todo dia</div>
+  <div class="foot"><span class="cta">Confira o seu saldo<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Link na bio</b>7 dias grátis</span></div>
+</section>
+
+<!-- 22 · FUNCIONÁRIOS · exportar -->
+<section class="post light" id="p22">
+  <div class="top"><div class="logo"><svg><use href="#logo"/></svg>Meu Banco de Horas</div><span class="tag">Seus dados são seus</span></div>
+  <h1>Precisa mostrar pro RH? <span class="hl">Exporta em um toque.</span></h1>
+  <div class="rules" style="margin-top:48px">
+    <div class="rule"><span class="n g ic-n"><svg class="ic"><use href="#i-sheet"/></svg></span><div><b>Planilha</b><p>Abre no Excel e no Google Planilhas.</p></div></div>
+    <div class="rule"><span class="n b ic-n"><svg class="ic"><use href="#i-printer"/></svg></span><div><b>PDF para imprimir</b><p>Relatório com todas as batidas e o saldo.</p></div></div>
+    <div class="rule"><span class="n r ic-n" style="background:#FFF1D6;color:#A86B00"><svg class="ic"><use href="#i-db"/></svg></span><div><b>Backup completo</b><p>Uma cópia de tudo, além do backup automático diário.</p></div></div>
+  </div>
+  <p class="law"><b>Celular e computador:</b> entre com a sua conta e os registros estão lá.</p>
+  <div class="foot"><span class="cta">Teste 7 dias grátis<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Link na bio</b>sem cartão</span></div>
+</section>
+
+<!-- 23 · FUNCIONÁRIOS · plantão noturno 12x36 -->
+<section class="post navy" id="p23">
+  <div class="ring" style="width:820px;height:820px;right:-420px;top:-300px"></div>
+  <div class="top"><div class="logo"><svg><use href="#logo-w"/></svg>Meu Banco de Horas</div><span class="tag">Enfermagem, vigilância, portaria</span></div>
+  <h1>Plantão das 19h às 7h? <span class="hl">A conta fecha certo.</span></h1>
+  <div class="card shift" style="margin-top:48px">
+    <div class="card-h"><b>Plantão 12x36 noturno</b><small>meta 11h00</small></div>
+    <div class="row"><span class="di"><svg class="ic"><use href="#i-moon"/></svg></span><span>Entrada<small><b>Quinta, 10/12</b></small></span><span class="t">19:00</span></div>
+    <div class="row"><span class="di"><svg class="ic"><use href="#i-fork"/></svg></span><span>Intervalo<small>Madrugada</small></span><span class="t">00:00 – 01:00</span></div>
+    <div class="row"><span class="di"><svg class="ic"><use href="#i-out"/></svg></span><span>Saída<small><b>Sexta, 11/12</b></small></span><span class="tg">vai pro plantão de quinta</span><span class="t">07:04</span></div>
+  </div>
+  <div class="checks" style="margin-top:36px">
+    <div class="check"><span class="ok"><svg class="ic"><use href="#i-check"/></svg></span><div>Plantão e folga no calendário<small>Dia sim, dia não, a partir de um plantão seu</small></div></div>
+    <div class="check"><span class="ok"><svg class="ic"><use href="#i-check"/></svg></span><div>Trabalhou na folga? Vira extra<small>Com a tolerância da CLT nos dias de plantão</small></div></div>
+  </div>
+  <div class="foot"><span class="cta">Teste 7 dias grátis<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Link na bio</b>sem cartão</span></div>
+</section>
+
+<!-- 24 · FUNCIONÁRIOS · mito ou verdade -->
+<section class="post light" id="p24">
+  <div class="top"><div class="logo"><svg><use href="#logo"/></svg>Meu Banco de Horas</div><span class="tag">Mito ou verdade?</span></div>
+  <h1>Banco de horas: <span class="hl">mito ou verdade?</span></h1>
+  <div class="rules mv" style="margin-top:40px">
+    <div class="rule"><span class="n r">Mito</span><div><b>“Atrasou 5 minutos, já é desconto.”</b><p>Até 5 min por batida, no máximo 10 por dia, não contam.</p></div></div>
+    <div class="rule"><span class="n r">Mito</span><div><b>“Hora no banco nunca vence.”</b><p>Acordo individual: 6 meses. Acordo coletivo: até 1 ano.</p></div></div>
+    <div class="rule"><span class="n g">Verdade</span><div><b>“Pode ser combinado por escrito com a empresa.”</b><p>Desde que a compensação aconteça em até 6 meses.</p></div></div>
+    <div class="rule"><span class="n g">Verdade</span><div><b>“Saiu com saldo positivo? Recebe.”</b><p>As horas não compensadas são pagas como extra.</p></div></div>
+  </div>
+  <p class="law"><b>CLT, art. 58, §1º e art. 59, §§ 2º, 3º e 5º.</b> A convenção coletiva pode ter regras próprias.</p>
+  <div class="foot"><span class="cta">Teste 7 dias grátis<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Salve este post</b>e mande pro colega</span></div>
+</section>
+
+<!-- 25 · TODOS · tudo num app só -->
+<section class="post blue" id="p25">
+  <div class="ring" style="width:1000px;height:1000px;right:-480px;bottom:-420px"></div>
+  <div class="top"><div class="logo"><svg><use href="#logo-w"/></svg>Meu Banco de Horas</div><span class="tag">Tudo incluído</span></div>
+  <h1>Seu banco de horas, <span class="hl">tudo num app só.</span></h1>
+  <div class="tiles">
+    <div class="tile"><svg class="ic"><use href="#i-clock"/></svg>Ponto com um toque</div>
+    <div class="tile"><svg class="ic"><use href="#i-camera"/></svg>Foto do ponto com IA</div>
+    <div class="tile"><svg class="ic"><use href="#i-spark"/></svg>Lê o espelho em PDF</div>
+    <div class="tile"><svg class="ic"><use href="#i-check"/></svg>Tolerância da CLT</div>
+    <div class="tile"><svg class="ic"><use href="#i-moon"/></svg>5x2, 6x1 e 12x36</div>
+    <div class="tile"><svg class="ic"><use href="#i-gift"/></svg>Férias, feriado e atestado</div>
+    <div class="tile"><svg class="ic"><use href="#i-sheet"/></svg>Planilha e PDF</div>
+    <div class="tile"><svg class="ic"><use href="#i-db"/></svg>Backup automático</div>
+  </div>
+  <div class="pline"><span class="amt">R$ 14,99<small>/mês</small></span><span class="trial" style="margin-top:0;align-self:center"><svg class="ic"><use href="#i-gift"/></svg>7 dias grátis</span></div>
+  <div class="foot"><span class="cta">Começar grátis<svg class="ic"><use href="#i-arrow"/></svg></span><span class="bio"><b>Link na bio</b>cancele quando quiser</span></div>
 </section>
 
 <script>
