@@ -311,6 +311,15 @@
   .day-time-inputs span{font-size:12.5px;color:var(--muted);}
   .week-total-line{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:500;color:var(--muted);background:var(--surface-2);border-radius:var(--radius-md);padding:12px 14px;margin:14px 0 4px;}
   .week-total-line span{font-weight:800;color:var(--text);font-size:18px;letter-spacing:-.01em;}
+  .jornada-mode{display:flex;margin:2px 0 4px;}
+  .jornada-mode button{flex:1;}
+  .ciclo-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--text);}
+  .ciclo-row input[type=number]{width:76px;height:38px;}
+  .ciclo-preview{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+  .ciclo-preview span{display:flex;flex-direction:column;align-items:center;justify-content:center;width:42px;height:46px;border-radius:9px;background:var(--surface-2);color:var(--muted);font-size:11px;font-weight:600;line-height:1.25;}
+  .ciclo-preview span b{font-size:14px;color:var(--text);}
+  .ciclo-preview span.on{background:var(--brand-50);box-shadow:inset 0 0 0 1.5px var(--brand);}
+  .ciclo-preview span.on b{color:var(--brand);}
   .ferias-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 8px 8px 12px;margin-bottom:6px;font-size:13px;font-variant-numeric:tabular-nums;}
   .ferias-row .row-actions{flex-shrink:0;}
   .ferias-empty{font-size:13px;color:var(--muted);padding:6px 0;}
@@ -1070,7 +1079,7 @@
       </div>
       <div class="stat">
         <div class="stat-ic alt"><svg class="ic"><use href="#i-calendar"/></svg></div>
-        <div><div class="stat-label">Meta semanal</div><div class="stat-value" id="metaSemanalLabel">44h00</div></div>
+        <div><div class="stat-label" id="metaSemanalTitle">Meta semanal</div><div class="stat-value" id="metaSemanalLabel">44h00</div></div>
       </div>
     </div>
   </section>
@@ -1164,6 +1173,13 @@
     <button type="button" class="link-btn hide-onboarding" id="btnToggleHistorico" style="margin-top:0;">Ver histórico de jornadas</button>
     <div id="jornadaHistorico" style="display:none;margin:10px 0 4px;"></div>
 
+    <label>Tipo de escala</label>
+    <div class="seg jornada-mode" id="jornadaModeSeg">
+      <button type="button" data-mode="semanal" class="active">Semanal</button>
+      <button type="button" data-mode="ciclo">Revezamento (12x36)</button>
+    </div>
+
+    <div id="semanalPresets">
     <label>Modelo rápido</label>
     <div class="preset-grid" id="presetGrid">
       <button type="button" class="preset-btn" data-preset="528"><span class="p-title">44h/semana</span><span class="p-sub">8h48 por dia · CLT</span></button>
@@ -1171,12 +1187,31 @@
       <button type="button" class="preset-btn" data-preset="432"><span class="p-title">36h/semana</span><span class="p-sub">7h12 por dia</span></button>
       <button type="button" class="preset-btn" data-preset="360"><span class="p-title">30h/semana</span><span class="p-sub">6h por dia</span></button>
     </div>
+    </div>
 
     <div class="row2" style="margin-top:4px;">
       <div><label for="jornadaAlmocoMin">Intervalo de almoço (min)</label><input type="number" id="jornadaAlmocoMin" min="0" max="240" value="60"></div>
       <div class="hide-onboarding"><label for="jornadaVigenciaDesde">Vigente a partir de</label><input type="date" id="jornadaVigenciaDesde"></div>
     </div>
 
+    <div id="cicloPanel" style="display:none;">
+      <label>Modelo rápido</label>
+      <div class="preset-grid" id="cicloPresetGrid">
+        <button type="button" class="preset-btn" data-ciclo="1,1,07:00,19:00"><span class="p-title">12x36 diurno</span><span class="p-sub">07:00 às 19:00</span></button>
+        <button type="button" class="preset-btn" data-ciclo="1,1,19:00,07:00"><span class="p-title">12x36 noturno</span><span class="p-sub">19:00 às 07:00</span></button>
+      </div>
+      <label>Horário do plantão</label>
+      <div class="day-time-inputs"><input type="time" id="cicloEntrada" value="07:00"><span>até</span><input type="time" id="cicloSaida" value="19:00"></div>
+      <label>Sequência</label>
+      <div class="ciclo-row">Trabalha <input type="number" id="cicloTrabalho" min="1" max="14" value="1"> dia(s) e folga <input type="number" id="cicloFolga" min="1" max="14" value="1"> dia(s)</div>
+      <label for="cicloReferencia">Um dia em que você trabalha (ou trabalhou)</label>
+      <input type="date" id="cicloReferencia">
+      <p class="modal-hint" style="margin:12px 0 0;">Próximos 14 dias. Em azul, os dias de plantão.</p>
+      <div class="ciclo-preview" id="cicloPreview"></div>
+      <div class="week-total-line">Meta por plantão <span id="cicloMetaPreview">11h00</span></div>
+    </div>
+
+    <div id="semanalDias">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px;">
       <label style="margin:0;">Horário por dia</label>
       <button type="button" class="btn btn-ghost btn-small" id="btnCopiarParaTodos" style="width:auto;margin:0;height:34px;font-size:12.5px;">Copiar 1º dia pra todos</button>
@@ -1184,6 +1219,9 @@
     <div class="day-selector" id="daySelector"></div>
 
     <div class="week-total-line">Total semanal <span id="weekTotalPreview">44h00</span></div>
+    </div>
+
+    <div class="status-line" id="jornadaStatus"></div>
 
     <button class="btn btn-primary" id="btnSaveSettings">Salvar jornada</button>
     <button class="btn btn-ghost" id="btnCloseSettings">Cancelar</button>
@@ -1788,8 +1826,17 @@ function minutesToTime(totalMin){ totalMin = ((totalMin % 1440) + 1440) % 1440; 
 function fmtSigned(mins){ if(mins===0) return '00h00min'; const sign = mins<0?'-':'+'; const abs=Math.abs(mins); return `${sign}${pad2(Math.floor(abs/60))}h${pad2(abs%60)}min`; }
 function fmtHM(mins){ if(mins==null) return '—'; return `${pad2(Math.floor(mins/60))}h${pad2(mins%60)}min`; }
 function dateWeekday(dateStr){ return new Date(dateStr+'T12:00:00').getDay(); }
+// Horários do dia em minutos. Plantão que passa da meia-noite (ex.: 19:00 às 07:00): uma batida
+// antes da entrada é do dia seguinte (+24h), desde que o turno não passe de 16h. Assim um erro
+// de digitação num dia comum (ex.: saída 07:00 com entrada 08:00) continua aparecendo como erro.
+const MAX_TURNO_MIN = 16*60;
+function entryMinutes(entry){
+  const e = timeToMin(entry.entrada);
+  const ajusta = (t)=> (e!=null && t!=null && t < e && t + 1440 - e <= MAX_TURNO_MIN) ? t + 1440 : t;
+  return { e, sa: ajusta(timeToMin(entry.saidaAlmoco)), va: ajusta(timeToMin(entry.voltaAlmoco)), s: ajusta(timeToMin(entry.saida)) };
+}
 function computeWorked(entry){
-  const e=timeToMin(entry.entrada), sa=timeToMin(entry.saidaAlmoco), va=timeToMin(entry.voltaAlmoco), s=timeToMin(entry.saida);
+  const { e, sa, va, s } = entryMinutes(entry);
   if(e==null || s==null) return null;
   let total = s-e;
   if(sa!=null && va!=null) total -= (va-sa);
@@ -1801,10 +1848,33 @@ function findJornadaPeriod(dateStr){
   for(const p of periods){ if(p.vigenciaDesde <= dateStr) match = p; }
   return match;
 }
+// Escala em revezamento (12x36 e parecidas): "trabalha N dias, folga M", contando a partir de
+// um dia de trabalho de referência. Fica em period.escala = { tipo:'ciclo', trabalho, folga,
+// referencia, entrada, saida }; nesse caso metaPorDia/horarios não são usados.
+function isCiclo(period){ return !!(period && period.escala && period.escala.tipo === 'ciclo'); }
+function daysBetween(a, b){ return Math.round((new Date(b+'T12:00:00') - new Date(a+'T12:00:00')) / 86400000); }
+function cicloShiftLen(esc){
+  const e = timeToMin(esc.entrada), s = timeToMin(esc.saida);
+  if(e==null || s==null || s===e) return 0;
+  return s > e ? s - e : s + 1440 - e;
+}
+function isCicloWorkDay(esc, dateStr){
+  const t = esc.trabalho || 1, n = t + (esc.folga || 1);
+  const i = ((daysBetween(esc.referencia, dateStr) % n) + n) % n;
+  return i < t;
+}
+function cicloNome(esc){
+  const t = esc.trabalho || 1, f = esc.folga || 1, len = cicloShiftLen(esc);
+  if(t === 1 && len > 0 && len % 60 === 0) return `${len/60}x${24*f + 24 - len/60}`;
+  return `${t}x${f}`;
+}
 function computeMeta(dateStr){
-  const wd = dateWeekday(dateStr);
   const period = findJornadaPeriod(dateStr);
-  return (period && period.metaPorDia[wd]) || 0;
+  if(!period) return 0;
+  if(isCiclo(period)){
+    return isCicloWorkDay(period.escala, dateStr) ? Math.max(0, cicloShiftLen(period.escala) - (period.almocoMin ?? 60)) : 0;
+  }
+  return period.metaPorDia[dateWeekday(dateStr)] || 0;
 }
 function getMondayOfWeek(dateStr){ const d=new Date(dateStr+'T12:00:00'); const day=d.getDay(); d.setDate(d.getDate()+((day===0?-6:1)-day)); return d; }
 function fmtDateBR(dateStr){ const [y,m,d]=dateStr.split('-'); return `${d}/${m}`; }
@@ -1831,9 +1901,12 @@ function computeDayResult(dateStr){
 // cadastrado, assume entrada 07:00 e saída = entrada + meta + almoço.
 function scheduledTimes(dateStr, meta){
   const period = findJornadaPeriod(dateStr);
-  const h = period && period.horarios && period.horarios[dateWeekday(dateStr)];
+  const h = isCiclo(period) ? period.escala : (period && period.horarios && period.horarios[dateWeekday(dateStr)]);
   if(h && timeToMin(h.entrada)!=null && timeToMin(h.saida)!=null){
-    return { entrada: timeToMin(h.entrada), saida: timeToMin(h.saida) };
+    const entrada = timeToMin(h.entrada);
+    let saida = timeToMin(h.saida);
+    if(saida <= entrada) saida += 1440; // turno que passa da meia-noite
+    return { entrada, saida };
   }
   const entrada = 7*60;
   return { entrada, saida: entrada + meta + ((period && period.almocoMin) ?? 60) };
@@ -1850,8 +1923,9 @@ const TOLERANCIA_MARCACAO_MIN = 5;
 function computeBancoDiff(dateStr, entry, worked, meta){
   if(meta <= 0) return worked > TOLERANCIA_DIA_MIN ? worked : 0;
   const { entrada, saida } = scheduledTimes(dateStr, meta);
-  const devEntrada = entrada - timeToMin(entry.entrada); // + = chegou antes
-  const devSaida = timeToMin(entry.saida) - saida;        // + = saiu depois
+  const real = entryMinutes(entry);
+  const devEntrada = entrada - real.e; // + = chegou antes
+  const devSaida = real.s - saida;     // + = saiu depois
   let extra = Math.max(0, devEntrada) + Math.max(0, devSaida);
   if(extra <= TOLERANCIA_DIA_MIN) extra = 0;
   let debito = [Math.max(0, -devEntrada), Math.max(0, -devSaida)]
@@ -1865,7 +1939,7 @@ function escHtml(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&
 function validateEntry(entry){
   if(entry.tipo) return [];
   const warnings = [];
-  const e=timeToMin(entry.entrada), sa=timeToMin(entry.saidaAlmoco), va=timeToMin(entry.voltaAlmoco), s=timeToMin(entry.saida);
+  const { e, sa, va, s } = entryMinutes(entry);
   if(e!=null && sa!=null && sa<=e) warnings.push('Saída para o almoço não pode ser antes ou igual à entrada.');
   if(sa!=null && va!=null && va<sa) warnings.push('Volta do almoço não pode ser antes da saída para o almoço.');
   if(va!=null && s!=null && s<=va) warnings.push('Saída não pode ser antes ou igual à volta do almoço.');
@@ -1881,15 +1955,21 @@ function validateEntry(entry){
 // ---------- rendering: header ----------
 function renderMetaLabels(){
   const latest = state.jornadaPeriods[state.jornadaPeriods.length-1];
-  const weekdayVals = [1,2,3,4,5].map(wd => latest.metaPorDia[wd] || 0);
-  const allEqual = weekdayVals.every(v => v === weekdayVals[0]);
-  const weekTotal = weekdayVals.reduce((a,b)=>a+b, 0);
   const metaLabelEl = document.getElementById('metaLabel');
-  if(allEqual){
-    const h=Math.floor(weekdayVals[0]/60), m=weekdayVals[0]%60;
-    metaLabelEl.textContent = `${h}h${pad2(m)}`;
+  if(isCiclo(latest)){
+    const m = Math.max(0, cicloShiftLen(latest.escala) - (latest.almocoMin ?? 60));
+    metaLabelEl.textContent = `${Math.floor(m/60)}h${pad2(m%60)}`;
+    document.getElementById('metaSemanalTitle').textContent = 'Escala';
+    document.getElementById('metaSemanalLabel').textContent = cicloNome(latest.escala);
+    return;
+  }
+  document.getElementById('metaSemanalTitle').textContent = 'Meta semanal';
+  const dayVals = [0,1,2,3,4,5,6].map(wd => latest.metaPorDia[wd] || 0).filter(v => v > 0);
+  const weekTotal = dayVals.reduce((a,b)=>a+b, 0);
+  if(dayVals.length && dayVals.every(v => v === dayVals[0])){
+    metaLabelEl.textContent = `${Math.floor(dayVals[0]/60)}h${pad2(dayVals[0]%60)}`;
   } else {
-    metaLabelEl.textContent = 'variável';
+    metaLabelEl.textContent = dayVals.length ? 'variável' : '0h00';
   }
   document.getElementById('metaSemanalLabel').textContent = `${Math.floor(weekTotal/60)}h${pad2(weekTotal%60)}`;
 }
@@ -2002,10 +2082,32 @@ document.getElementById('punchTypes').addEventListener('click', (ev)=>{
 document.getElementById('btnUseNow').addEventListener('click', ()=>{
   document.getElementById('punchTime').value = nowTimeStr();
 });
+function prevDateStr(dateStr){
+  const d = new Date(dateStr+'T12:00:00'); d.setDate(d.getDate()-1);
+  return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+}
+// Plantão que passa da meia-noite e ainda está aberto: o dia anterior tem entrada e não tem saída,
+// a jornada daquele dia termina depois da meia-noite, e o dia escolhido ainda não tem entrada.
+// Devolve a data do plantão (o dia anterior) ou null.
+function openNightShift(dateStr, time){
+  const prev = prevDateStr(dateStr);
+  const p = state.entries[prev];
+  if(!p || p.tipo || !p.entrada || p.saida) return null;
+  const cur = state.entries[dateStr];
+  if(cur && (cur.entrada || cur.tipo)) return null;
+  if(time && timeToMin(time) >= timeToMin(p.entrada)) return null;
+  const meta = computeMeta(prev);
+  if(meta <= 0) return null;
+  return scheduledTimes(prev, meta).saida > 1440 ? prev : null;
+}
+
 document.getElementById('btnRegister').addEventListener('click', async ()=>{
-  const dateStr = document.getElementById('punchDate').value || todayStr();
+  let dateStr = document.getElementById('punchDate').value || todayStr();
   const time = document.getElementById('punchTime').value;
   if(!time){ showStatus('analyzeStatus','error','Informe um horário (ou use "Usar agora").'); return; }
+  // saída (ou almoço) depois da meia-noite vai para o plantão que começou no dia anterior
+  const shiftDay = selectedType !== 'entrada' ? openNightShift(dateStr, time) : null;
+  if(shiftDay){ dateStr = shiftDay; document.getElementById('punchDate').value = shiftDay; }
   if(!state.entries[dateStr]) state.entries[dateStr] = {entrada:null,saidaAlmoco:null,voltaAlmoco:null,saida:null,obs:null,tipo:null,attachMeta:null,fotos:{}};
   state.entries[dateStr][selectedType] = time;
   let photoFailed = false;
@@ -2037,7 +2139,9 @@ document.getElementById('btnRegister').addEventListener('click', async ()=>{
   if(warnings.length){
     showStatus('analyzeStatus','error', `${TYPE_LABELS[selectedType]} registrada, mas: ${warnings[0]}`);
   } else {
-    showStatus('analyzeStatus','ok', `${TYPE_LABELS[selectedType]} registrada às ${time} em ${fmtDateBR(dateStr)}.`);
+    showStatus('analyzeStatus','ok', shiftDay
+      ? `${TYPE_LABELS[selectedType]} registrada às ${time} no plantão que começou em ${fmtDateBR(dateStr)}.`
+      : `${TYPE_LABELS[selectedType]} registrada às ${time} em ${fmtDateBR(dateStr)}.`);
     setTimeout(()=>hideStatus('analyzeStatus'), 2500);
   }
   resetPunchImage();
@@ -2948,8 +3052,9 @@ document.getElementById('btnExportBackup').addEventListener('click', exportBacku
 document.getElementById('btnPrint').addEventListener('click', ()=> window.print());
 
 // ---------- settings: jornada por dia + jornadas pré-prontas ----------
-const WEEKDAY_FULL = { 1:'Segunda', 2:'Terça', 3:'Quarta', 4:'Quinta', 5:'Sexta' };
-const WEEKDAYS_ORDER = [1,2,3,4,5];
+const WEEKDAY_FULL = { 1:'Segunda', 2:'Terça', 3:'Quarta', 4:'Quinta', 5:'Sexta', 6:'Sábado', 0:'Domingo' };
+const WEEKDAYS_ORDER = [1,2,3,4,5,6,0];
+const isWeekday = (wd)=> wd >= 1 && wd <= 5;
 
 function buildDaySelector(){
   const latest = state.jornadaPeriods[state.jornadaPeriods.length-1];
@@ -3008,7 +3113,7 @@ function updateWeekTotalPreview(){
   document.getElementById('weekTotalPreview').textContent = `${Math.floor(total/60)}h${pad2(total%60)}`;
   document.querySelectorAll('.preset-btn').forEach(btn=>{
     const presetVal = parseInt(btn.getAttribute('data-preset'));
-    const matches = WEEKDAYS_ORDER.every(wd => (metaPorDia[wd]||0) === presetVal);
+    const matches = WEEKDAYS_ORDER.every(wd => (metaPorDia[wd]||0) === (isWeekday(wd) ? presetVal : 0));
     btn.classList.toggle('active', matches);
   });
 }
@@ -3017,10 +3122,12 @@ function applyPreset(minutesPerDay){
   const almocoMin = parseInt(document.getElementById('jornadaAlmocoMin').value) || 0;
   document.querySelectorAll('#daySelector .day-row').forEach(row=>{
     const cb = row.querySelector('.dayEnable');
-    cb.checked = true;
-    row.classList.remove('disabled');
+    const on = isWeekday(parseInt(row.getAttribute('data-day')));
+    cb.checked = on;
+    row.classList.toggle('disabled', !on);
     const entradaInp = row.querySelector('.dayEntrada'), saidaInp = row.querySelector('.daySaida');
-    entradaInp.disabled = false; saidaInp.disabled = false;
+    entradaInp.disabled = !on; saidaInp.disabled = !on;
+    if(!on) return;
     const entrada = entradaInp.value || '07:00';
     entradaInp.value = entrada;
     saidaInp.value = minutesToTime(timeToMin(entrada) + minutesPerDay + almocoMin);
@@ -3033,7 +3140,73 @@ document.getElementById('presetGrid').addEventListener('click', (ev)=>{
   if(!btn) return;
   applyPreset(parseInt(btn.getAttribute('data-preset')));
 });
-document.getElementById('jornadaAlmocoMin').addEventListener('input', updateWeekTotalPreview);
+document.getElementById('jornadaAlmocoMin').addEventListener('input', ()=>{ updateWeekTotalPreview(); updateCicloPreview(); });
+
+// ---- revezamento (12x36 e parecidas) ----
+let jornadaMode = 'semanal';
+function setJornadaMode(mode){
+  jornadaMode = mode;
+  document.querySelectorAll('#jornadaModeSeg button').forEach(b => b.classList.toggle('active', b.getAttribute('data-mode') === mode));
+  document.getElementById('semanalPresets').style.display = mode === 'semanal' ? '' : 'none';
+  document.getElementById('semanalDias').style.display = mode === 'semanal' ? '' : 'none';
+  document.getElementById('cicloPanel').style.display = mode === 'ciclo' ? '' : 'none';
+  hideStatus('jornadaStatus');
+  if(mode === 'ciclo') updateCicloPreview();
+}
+function fillCicloForm(esc){
+  document.getElementById('cicloEntrada').value = (esc && esc.entrada) || '07:00';
+  document.getElementById('cicloSaida').value = (esc && esc.saida) || '19:00';
+  document.getElementById('cicloTrabalho').value = (esc && esc.trabalho) || 1;
+  document.getElementById('cicloFolga').value = (esc && esc.folga) || 1;
+  document.getElementById('cicloReferencia').value = (esc && esc.referencia) || todayStr();
+}
+function readCicloForm(){
+  const dias = (id)=> Math.min(14, Math.max(1, parseInt(document.getElementById(id).value) || 1));
+  return {
+    tipo: 'ciclo',
+    trabalho: dias('cicloTrabalho'),
+    folga: dias('cicloFolga'),
+    referencia: document.getElementById('cicloReferencia').value || todayStr(),
+    entrada: document.getElementById('cicloEntrada').value,
+    saida: document.getElementById('cicloSaida').value,
+  };
+}
+function updateCicloPreview(){
+  const esc = readCicloForm();
+  const almocoMin = parseInt(document.getElementById('jornadaAlmocoMin').value) || 0;
+  const len = cicloShiftLen(esc);
+  document.getElementById('cicloMetaPreview').textContent = len ? `${fmtHM(Math.max(0, len - almocoMin))} · ${cicloNome(esc)}` : '—';
+  const WD = ['dom','seg','ter','qua','qui','sex','sáb'];
+  const d = new Date(todayStr()+'T12:00:00');
+  let html = '';
+  for(let i = 0; i < 14; i++){
+    const ds = `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+    const on = isCicloWorkDay(esc, ds);
+    html += `<span class="${on?'on':''}" title="${on?'Plantão':'Folga'}">${WD[d.getDay()]}<b>${d.getDate()}</b></span>`;
+    d.setDate(d.getDate()+1);
+  }
+  document.getElementById('cicloPreview').innerHTML = html;
+  document.querySelectorAll('#cicloPresetGrid .preset-btn').forEach(b=>{
+    const [t,f,e,s] = b.getAttribute('data-ciclo').split(',');
+    b.classList.toggle('active', +t === esc.trabalho && +f === esc.folga && e === esc.entrada && s === esc.saida);
+  });
+}
+document.getElementById('jornadaModeSeg').addEventListener('click', (ev)=>{
+  const btn = ev.target.closest('button[data-mode]');
+  if(btn) setJornadaMode(btn.getAttribute('data-mode'));
+});
+document.getElementById('cicloPresetGrid').addEventListener('click', (ev)=>{
+  const btn = ev.target.closest('.preset-btn');
+  if(!btn) return;
+  const [t,f,e,s] = btn.getAttribute('data-ciclo').split(',');
+  document.getElementById('cicloTrabalho').value = t;
+  document.getElementById('cicloFolga').value = f;
+  document.getElementById('cicloEntrada').value = e;
+  document.getElementById('cicloSaida').value = s;
+  updateCicloPreview();
+});
+['cicloEntrada','cicloSaida','cicloTrabalho','cicloFolga','cicloReferencia'].forEach(id=>
+  document.getElementById(id).addEventListener('input', updateCicloPreview));
 
 function updateJornadaVigenciaInfo(latest){
   const info = document.getElementById('jornadaVigenciaInfo');
@@ -3047,12 +3220,13 @@ function renderJornadaHistorico(){
   const box = document.getElementById('jornadaHistorico');
   const periods = [...state.jornadaPeriods].sort((a,b)=> b.vigenciaDesde.localeCompare(a.vigenciaDesde));
   box.innerHTML = periods.map(p=>{
-    const vals = WEEKDAYS_ORDER.map(wd=> p.metaPorDia[wd]||0);
-    const allEqual = vals.every(v=>v===vals[0]);
+    const desde = (p.vigenciaDesde === '0000-01-01') ? 'Desde sempre' : `Desde ${fmtDateBR(p.vigenciaDesde)}/${p.vigenciaDesde.slice(0,4)}`;
+    if(isCiclo(p)) return `<div class="ferias-row"><span>${desde} — Escala ${cicloNome(p.escala)} · ${p.escala.entrada} às ${p.escala.saida}</span></div>`;
+    const vals = WEEKDAYS_ORDER.map(wd=> p.metaPorDia[wd]||0).filter(v=> v>0);
+    const allEqual = vals.length && vals.every(v=>v===vals[0]);
     const dayLabel = allEqual ? `${Math.floor(vals[0]/60)}h${pad2(vals[0]%60)}/dia` : 'variável por dia';
     const total = vals.reduce((a,b)=>a+b,0);
-    const desde = (p.vigenciaDesde === '0000-01-01') ? 'Desde sempre' : `Desde ${fmtDateBR(p.vigenciaDesde)}/${p.vigenciaDesde.slice(0,4)}`;
-    return `<div class="ferias-row"><span>${desde} — ${dayLabel} (seg-sex) · ${Math.floor(total/60)}h${pad2(total%60)}/semana</span></div>`;
+    return `<div class="ferias-row"><span>${desde} — ${dayLabel} · ${vals.length} dia${vals.length===1?'':'s'} · ${Math.floor(total/60)}h${pad2(total%60)}/semana</span></div>`;
   }).join('');
 }
 document.getElementById('btnToggleHistorico').addEventListener('click', ()=>{
@@ -3074,6 +3248,7 @@ document.getElementById('btnCopiarParaTodos').addEventListener('click', ()=>{
   if(!entrada || !saida) return;
   rows.forEach(row=>{
     const cb = row.querySelector('.dayEnable');
+    if(!isWeekday(parseInt(row.getAttribute('data-day'))) && !cb.checked) return;
     cb.checked = true;
     row.classList.remove('disabled');
     const entradaInp = row.querySelector('.dayEntrada'), saidaInp = row.querySelector('.daySaida');
@@ -3103,6 +3278,8 @@ document.getElementById('btnSettings').addEventListener('click', ()=>{
   document.getElementById('jornadaHistorico').style.display = 'none';
   document.getElementById('btnToggleHistorico').textContent = 'Ver histórico de jornadas';
   buildDaySelector();
+  fillCicloForm(isCiclo(latest) ? latest.escala : null);
+  setJornadaMode(isCiclo(latest) ? 'ciclo' : 'semanal');
   settingsOverlay.classList.add('show');
 });
 document.getElementById('btnCloseSettings').addEventListener('click', ()=>{
@@ -3113,7 +3290,20 @@ document.getElementById('btnCloseSettings').addEventListener('click', ()=>{
 document.getElementById('btnSaveSettings').addEventListener('click', async ()=>{
   const vigenciaDesde = document.getElementById('jornadaVigenciaDesde').value || todayStr();
   const { metaPorDia, horarios, almocoMin } = readDaySelectorValues();
-  const newPeriod = { vigenciaDesde, almocoMin, horarios, metaPorDia: { 0:0, 1:metaPorDia[1]||0, 2:metaPorDia[2]||0, 3:metaPorDia[3]||0, 4:metaPorDia[4]||0, 5:metaPorDia[5]||0, 6:0 } };
+  let newPeriod;
+  if(jornadaMode === 'ciclo'){
+    const escala = readCicloForm();
+    const len = cicloShiftLen(escala);
+    if(!len){ showStatus('jornadaStatus','error','Informe o horário de entrada e de saída do plantão.'); return; }
+    if(len > MAX_TURNO_MIN){ showStatus('jornadaStatus','error','O plantão pode ter no máximo 16h. Confira os horários.'); return; }
+    if(len <= almocoMin){ showStatus('jornadaStatus','error','O intervalo de almoço é maior que o plantão. Confira os horários.'); return; }
+    newPeriod = { vigenciaDesde, almocoMin, horarios:null, metaPorDia: {0:0,1:0,2:0,3:0,4:0,5:0,6:0}, escala };
+  } else {
+    const full = {};
+    for(const wd of [0,1,2,3,4,5,6]) full[wd] = metaPorDia[wd] || 0;
+    newPeriod = { vigenciaDesde, almocoMin, horarios, metaPorDia: full };
+  }
+  hideStatus('jornadaStatus');
   if(jornadaOnboarding && !Object.keys(state.entries).length){
     // conta nova, sem registros: a escala escolhida substitui a padrão desde sempre
     state.jornadaPeriods = [{ ...newPeriod, vigenciaDesde:'0000-01-01' }];
@@ -4202,6 +4392,7 @@ async function startApp(){
     renderAll();
     await persist();
   });
+  { const shiftDay = openNightShift(todayStr(), nowTimeStr()); if(shiftDay) document.getElementById('punchDate').value = shiftDay; }
   selectNextPendingType();
   renderAll();
   await checkAccess();
