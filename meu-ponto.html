@@ -1758,9 +1758,46 @@ async function uploadPhotoFile(path, base64, mimeType){
   const { error } = await supabaseClient.storage.from(PHOTOS_BUCKET).upload(path, blob, { upsert: true, contentType: mimeType || 'application/octet-stream' });
   if(error) throw error;
 }
-function getPhotoPublicUrl(path){
-  const { data } = supabaseClient.storage.from(PHOTOS_BUCKET).getPublicUrl(path);
-  return data ? data.publicUrl : null;
+// O bucket é privado: cada arquivo abre por um link assinado que expira em 1 hora.
+// Guardamos o link por 50 min para não pedir de novo a cada abertura.
+const SIGNED_URL_TTL = 3600;
+const signedUrlCache = new Map();
+function cachedSignedUrl(path){
+  const hit = signedUrlCache.get(path);
+  return hit && hit.exp > Date.now() ? hit.url : null;
+}
+function rememberSignedUrl(path, url){
+  signedUrlCache.set(path, { url, exp: Date.now() + (SIGNED_URL_TTL - 600) * 1000 });
+}
+async function getPhotoUrl(path){
+  const cached = cachedSignedUrl(path);
+  if(cached) return cached;
+  const { data, error } = await supabaseClient.storage.from(PHOTOS_BUCKET).createSignedUrl(path, SIGNED_URL_TTL);
+  if(error || !data || !data.signedUrl) return null;
+  rememberSignedUrl(path, data.signedUrl);
+  return data.signedUrl;
+}
+// Assina vários de uma vez (galeria de fotos), em uma só chamada.
+async function prefetchPhotoUrls(paths){
+  const missing = [...new Set(paths)].filter(p => !cachedSignedUrl(p));
+  for(let i = 0; i < missing.length; i += 100){
+    const chunk = missing.slice(i, i + 100);
+    try{
+      const { data, error } = await supabaseClient.storage.from(PHOTOS_BUCKET).createSignedUrls(chunk, SIGNED_URL_TTL);
+      if(error || !data) continue;
+      data.forEach(item => { if(item && item.signedUrl && item.path) rememberSignedUrl(item.path, item.signedUrl); });
+    }catch(e){ console.error('Falha ao assinar links das fotos', e); }
+  }
+}
+// Abre a aba já no clique (senão o navegador bloqueia o pop-up) e só depois põe o link assinado.
+async function openStoredFile(path, onError){
+  const cached = cachedSignedUrl(path);
+  if(cached){ window.open(cached, '_blank'); return; }
+  const win = window.open('', '_blank');
+  const url = await getPhotoUrl(path);
+  if(url && win) win.location.href = url;
+  else if(url) window.open(url, '_blank');
+  else { if(win) win.close(); if(onError) onError(); }
 }
 async function deletePhotoFile(path){
   const { error } = await supabaseClient.storage.from(PHOTOS_BUCKET).remove([path]);
@@ -2375,9 +2412,7 @@ function renderFotoButtons(dateStr){
       btn.style.display = 'inline-flex';
       btn.onclick = async ()=>{
         if(meta.storage && meta.path){
-          const url = getPhotoPublicUrl(meta.path);
-          if(url) window.open(url, '_blank');
-          else showStatus('attachStatus','error','Não consegui abrir a foto.');
+          await openStoredFile(meta.path, ()=> showStatus('attachStatus','error','Não consegui abrir a foto.'));
           return;
         }
         try{
@@ -2435,9 +2470,7 @@ document.getElementById('btnViewAttach').addEventListener('click', async ()=>{
   }
   if(!dayEditExistingAttachMeta) return;
   if(dayEditExistingAttachMeta.storage && dayEditExistingAttachMeta.path){
-    const url = getPhotoPublicUrl(dayEditExistingAttachMeta.path);
-    if(url) window.open(url, '_blank');
-    else showStatus('attachStatus','error','Não consegui abrir o anexo.');
+    await openStoredFile(dayEditExistingAttachMeta.path, ()=> showStatus('attachStatus','error','Não consegui abrir o anexo.'));
     return;
   }
   try{
@@ -2644,7 +2677,10 @@ let viewerIndex = -1;
 
 async function loadFotoSrc(d, t){
   const meta = state.entries[d].fotos[t];
-  if(meta.storage && meta.path) return { url: getPhotoPublicUrl(meta.path), mimeType: meta.mimeType || 'image/jpeg' };
+  if(meta.storage && meta.path){
+    const url = await getPhotoUrl(meta.path);
+    return url ? { url, path: meta.path, mimeType: meta.mimeType || 'image/jpeg' } : null;
+  }
   // fotos antigas (legado) ficavam como texto no banco
   try{
     const res = await window.storage.get(`punch_photo:${d}:${t}`, false);
@@ -2670,6 +2706,7 @@ async function renderFotosContent(){
     content.innerHTML = `<div class="foto-days">${dates.slice(0,6).map(()=>`<div class="foto-day-group"><div class="foto-day-title">&nbsp;</div><div class="foto-slots">${'<div class="foto-skel"></div>'.repeat(4)}</div></div>`).join('')}</div>`;
   }
 
+  await prefetchPhotoUrls(dates.flatMap(d => Object.values(state.entries[d].fotos).filter(m => m && m.storage && m.path).map(m => m.path)));
   const days = await Promise.all(dates.map(async d=>{
     const entry = state.entries[d];
     // entrada e saída sempre aparecem; almoço só quando tem foto (normalmente é pré-assinalado)
@@ -2767,7 +2804,8 @@ document.getElementById('btnViewerClose').addEventListener('click', ()=> fotoVie
 document.getElementById('btnViewerOpen').addEventListener('click', ()=>{
   const item = fotoList[viewerIndex];
   if(!item) return;
-  if(item.url) window.open(item.url, '_blank');
+  if(item.path) openStoredFile(item.path, ()=> alert('Não consegui abrir a foto.'));
+  else if(item.url) window.open(item.url, '_blank');
   else openBase64AsBlob(item.base64, item.mimeType);
 });
 document.getElementById('btnViewerDelete').addEventListener('click', async ()=>{
