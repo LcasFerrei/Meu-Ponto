@@ -215,6 +215,9 @@
 
   .foto-view-btn{display:none;align-items:center;gap:5px;background:none;border:none;color:var(--brand);font-size:12px;font-weight:600;cursor:pointer;padding:0;margin-top:6px;}
   .foto-view-btn:hover{text-decoration:underline;}
+  .foto-view-btn.is-add{color:var(--muted);}
+  .foto-view-btn.is-add:hover{color:var(--brand);}
+  .foto-view-btn.is-pending{color:var(--pos);}
 
   /* ---------- ledger ---------- */
   .seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px;}
@@ -1260,6 +1263,8 @@
       <div><label for="deVoltaAlmoco">Volta almoço</label><input type="time" id="deVoltaAlmoco"><button type="button" class="foto-view-btn" id="deFotoVoltaAlmoco" style="display:none;"><svg class="ic ic-sm"><use href="#i-camera"/></svg>Ver foto</button></div>
       <div><label for="deSaida">Saída</label><input type="time" id="deSaida"><button type="button" class="foto-view-btn" id="deFotoSaida" style="display:none;"><svg class="ic ic-sm"><use href="#i-camera"/></svg>Ver foto</button></div>
     </div>
+    <input type="file" id="deFotoInput" accept="image/*" hidden aria-label="Escolher foto da batida">
+    <div class="status-line" id="deFotoStatus"></div>
     <label for="deTipo">Tipo do dia</label>
     <select id="deTipo">
       <option value="">Dia normal (com batidas)</option>
@@ -1685,6 +1690,8 @@ let dayEditPendingFile = null; // {base64, mimeType, filename} staged for upload
 let dayEditRemoveAttachment = false;
 let dayEditExistingAttachMeta = null;
 let dayEditExistingFotos = {};
+let dayEditPendingFotos = {};   // fotos escolhidas na tela de corrigir dia, enviadas ao salvar
+let dayEditFotoTarget = null;   // batida que vai receber a próxima foto escolhida
 const ATTACH_MAX_BASE64_CHARS = 6000000; // ~4.5MB decoded
 
 // Redimensiona/comprime uma imagem via canvas antes de salvar, pra não lotar o banco
@@ -2392,11 +2399,12 @@ function openDayEdit(dateStr){
   document.getElementById('deObs').value = entry.obs || '';
   document.getElementById('deTipo').value = entry.tipo || '';
   document.getElementById('deAttachInput').value = '';
-  hideStatus('attachStatus');
+  hideStatus('attachStatus'); hideStatus('deFotoStatus');
   dayEditPendingFile = null;
   dayEditRemoveAttachment = false;
   dayEditExistingAttachMeta = entry.attachMeta || null;
   dayEditExistingFotos = entry.fotos || {};
+  dayEditPendingFotos = {};
   renderAttachCurrent();
   renderFotoButtons(dateStr);
   applyTipoUI();
@@ -2408,26 +2416,77 @@ function renderFotoButtons(dateStr){
   TYPE_ORDER.forEach(t=>{
     const btn = document.getElementById(FOTO_BTN_IDS[t]);
     const meta = dayEditExistingFotos[t];
-    if(meta){
-      btn.style.display = 'inline-flex';
+    btn.style.display = 'inline-flex';
+    btn.classList.remove('is-add', 'is-pending');
+    if(dayEditPendingFotos[t]){
+      btn.classList.add('is-pending');
+      btn.innerHTML = `${ic('check', 'ic-sm')}Foto pronta · trocar`;
+      btn.title = 'A foto é salva quando você clicar em Salvar';
+      btn.onclick = ()=> pickDayEditFoto(t);
+    } else if(meta){
+      btn.innerHTML = `${ic('camera', 'ic-sm')}Ver foto`;
+      btn.title = '';
       btn.onclick = async ()=>{
         if(meta.storage && meta.path){
-          await openStoredFile(meta.path, ()=> showStatus('attachStatus','error','Não consegui abrir a foto.'));
+          await openStoredFile(meta.path, ()=> showStatus('deFotoStatus','error','Não consegui abrir a foto.'));
           return;
         }
         try{
           const res = await window.storage.get(`punch_photo:${dateStr}:${t}`, false);
           if(res && res.value) openBase64AsBlob(res.value, meta.mimeType || 'image/jpeg');
-          else showStatus('attachStatus','error','Foto não encontrada.');
+          else showStatus('deFotoStatus','error','Foto não encontrada.');
         }catch(e){
-          showStatus('attachStatus','error','Não consegui abrir a foto.');
+          showStatus('deFotoStatus','error','Não consegui abrir a foto.');
         }
       };
     } else {
-      btn.style.display = 'none';
-      btn.onclick = null;
+      btn.classList.add('is-add');
+      btn.innerHTML = `${ic('camera', 'ic-sm')}Adicionar foto`;
+      btn.title = 'Anexar a foto do comprovante desta batida';
+      btn.onclick = ()=> pickDayEditFoto(t);
     }
   });
+}
+function pickDayEditFoto(t){
+  dayEditFotoTarget = t;
+  const input = document.getElementById('deFotoInput');
+  input.value = '';
+  input.click();
+}
+document.getElementById('deFotoInput').addEventListener('change', (ev)=>{
+  const file = ev.target.files[0];
+  const t = dayEditFotoTarget;
+  if(!file || !t) return;
+  if(!/^image\//.test(file.type || 'image/')){ showStatus('deFotoStatus','error','Escolha uma imagem (foto do comprovante).'); return; }
+  const reader = new FileReader();
+  reader.onload = async ()=>{
+    dayEditPendingFotos[t] = await compressImageBase64(String(reader.result).split(',')[1], file.type || 'image/jpeg');
+    renderFotoButtons(dayEditTarget);
+  };
+  reader.readAsDataURL(file);
+});
+// Envia as fotos escolhidas na tela de corrigir dia. Devolve os tipos que falharam.
+async function saveDayEditFotos(dateStr, fotos){
+  const failed = [];
+  for(const [t, img] of Object.entries(dayEditPendingFotos)){
+    deletedFotoKeys.delete(`${dateStr}:${t}`);
+    try{
+      if(supabaseClient){
+        const path = userPath(`punch/${dateStr}-${t}.jpg`);
+        await uploadPhotoFile(path, img.base64, img.mimeType);
+        signedUrlCache.delete(path);
+        fotos[t] = { mimeType: img.mimeType, storage: true, path };
+      } else {
+        await window.storage.set(`punch_photo:${dateStr}:${t}`, img.base64, false);
+        fotos[t] = { mimeType: img.mimeType };
+      }
+      delete dayEditPendingFotos[t];
+    }catch(e){
+      console.error('Erro ao salvar foto da batida', e);
+      failed.push(t);
+    }
+  }
+  return failed;
 }
 
 document.getElementById('deAttachInput').addEventListener('change', (ev)=>{
@@ -2875,6 +2934,10 @@ document.getElementById('btnSaveDayEdit').addEventListener('click', async ()=>{
     attachMeta = null;
   }
 
+  const fotos = { ...dayEditExistingFotos };
+  const fotosFalharam = await saveDayEditFotos(dayEditTarget, fotos);
+  dayEditExistingFotos = fotos;
+
   state.entries[dayEditTarget] = {
     entrada: document.getElementById('deEntrada').value || null,
     saidaAlmoco: document.getElementById('deSaidaAlmoco').value || null,
@@ -2883,11 +2946,17 @@ document.getElementById('btnSaveDayEdit').addEventListener('click', async ()=>{
     obs: document.getElementById('deObs').value || null,
     tipo: document.getElementById('deTipo').value || null,
     attachMeta: attachMeta,
-    fotos: dayEditExistingFotos,
+    fotos: fotos,
   };
   await persist();
   renderAll();
   btn.disabled = false;
+  if(fotosFalharam.length){
+    // mantém a tela aberta com a foto escolhida, para tentar de novo
+    renderFotoButtons(dayEditTarget);
+    showStatus('deFotoStatus','error', `O dia foi salvo, mas a foto de ${fotosFalharam.map(t => TYPE_LABELS[t].toLowerCase()).join(' e ')} não foi enviada (falha de conexão?). Clique em Salvar de novo.`);
+    return;
+  }
   const warnings = validateEntry(state.entries[dayEditTarget]);
   if(warnings.length){
     showStatus('analyzeStatus','error', `Dia salvo, mas: ${warnings[0]}`);
